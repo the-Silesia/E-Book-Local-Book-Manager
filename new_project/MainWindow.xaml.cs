@@ -1,5 +1,4 @@
 using Microsoft.UI.Windowing;
-using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -19,6 +18,7 @@ using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
 using Windows.ApplicationModel.Resources;
+using DevWinUI;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -40,6 +40,7 @@ namespace new_project
         public MainWindow()
         {
             InitializeComponent();
+            App.ThemeService.Initialize(this);
             Title = ResourceLoader.GetString("mainWindow_Title");
             mainWindowTitleBar.Subtitle = string.Empty;
             AppWindow.Resize(new Windows.Graphics.SizeInt32(1525, 1000));
@@ -64,48 +65,30 @@ namespace new_project
 
         public void SetTheme(AppThemeMode theme)
         {
-            if (Content is FrameworkElement root)
-            {
-                root.RequestedTheme = theme switch
-                {
-                    AppThemeMode.Light => ElementTheme.Light,
-                    AppThemeMode.Dark => ElementTheme.Dark,
-                    _ => ElementTheme.Default
-                };
-            }
-
-            AppWindow.TitleBar.PreferredTheme = theme switch
-            {
-                AppThemeMode.Light => TitleBarTheme.Light,
-                AppThemeMode.Dark => TitleBarTheme.Dark,
-                _ => TitleBarTheme.UseDefaultAppMode
-            };
-
-            foreach (var readerWindow in _readerWindows)
-            {
-                readerWindow.SetTheme(theme);
-            }
-
             AppSettingsService.Current.Theme = theme;
+            _ = App.ThemeService.SetElementThemeWithoutSaveAsync(ToElementTheme(theme));
         }
 
         public void ApplyBackdrop(AppBackdropMode backdrop)
         {
-            SystemBackdrop = backdrop switch
-            {
-                AppBackdropMode.MicaAlt => new MicaBackdrop { Kind = MicaKind.BaseAlt },
-                AppBackdropMode.Acrylic => new DesktopAcrylicBackdrop(),
-                AppBackdropMode.AcrylicThin => new DesktopAcrylicBackdrop(),
-                _ => new MicaBackdrop { Kind = MicaKind.Base }
-            };
-
-            foreach (var readerWindow in _readerWindows)
-            {
-                readerWindow.ApplyBackdrop(backdrop);
-            }
-
             AppSettingsService.Current.Backdrop = backdrop;
+            _ = App.ThemeService.SetBackdropTypeWithoutSaveAsync(ToBackdropType(backdrop));
         }
+
+        private static ElementTheme ToElementTheme(AppThemeMode theme) => theme switch
+        {
+            AppThemeMode.Light => ElementTheme.Light,
+            AppThemeMode.Dark => ElementTheme.Dark,
+            _ => ElementTheme.Default
+        };
+
+        private static BackdropType ToBackdropType(AppBackdropMode backdrop) => backdrop switch
+        {
+            AppBackdropMode.MicaAlt => BackdropType.MicaAlt,
+            AppBackdropMode.Acrylic => BackdropType.Acrylic,
+            AppBackdropMode.AcrylicThin => BackdropType.AcrylicThin,
+            _ => BackdropType.Mica
+        };
 
         public void SetTitleBarSubtitle(string? subtitle)
         {

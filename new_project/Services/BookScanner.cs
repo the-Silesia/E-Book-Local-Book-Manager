@@ -23,9 +23,7 @@ public sealed class BookScanner
 
     private static readonly HashSet<string> DocumentExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".txt",
-        ".pdf",
-        ".epub"
+        ".pdf"
     };
 
     public async Task<IReadOnlyList<BookScanResult>> ScanAsync(

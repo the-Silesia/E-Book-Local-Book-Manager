@@ -1,7 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Windowing;
-using Microsoft.UI.Composition.SystemBackdrops;
-using Microsoft.UI.Xaml.Media;
+using DevWinUI;
 using new_project.Models;
 using new_project.Services;
 
@@ -21,6 +20,9 @@ public sealed partial class ReaderWindow : Window, IReaderHost
     public ReaderWindow(Book book)
     {
         InitializeComponent();
+        App.ThemeService.Initialize(this);
+        this.ExtendsContentIntoTitleBar = true;
+        this.SetTitleBar(ReaderWindow_TitleBar);
         SetTheme(AppSettingsService.Current.Theme);
         ApplyBackdrop(AppSettingsService.Current.Backdrop);
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1525, 1000));
@@ -29,7 +31,7 @@ public sealed partial class ReaderWindow : Window, IReaderHost
         _windowedPresenter.PreferredMinimumWidth = 925;
         _windowedPresenter.PreferredMinimumHeight = 600;
         AppWindow.SetPresenter(_windowedPresenter);
-        Title = TruncateTitle(book.Title);
+        SetReaderTitle(book.Title);
         ReaderFrame.Navigate(
             typeof(ReaderPage),
             new ReaderPageNavigationParameter(book.Id, this));
@@ -38,33 +40,23 @@ public sealed partial class ReaderWindow : Window, IReaderHost
 
     public void SetTheme(AppThemeMode theme)
     {
-        if (Content is FrameworkElement root)
+        _ = App.ThemeService.SetElementThemeWithoutSaveAsync(theme switch
         {
-            root.RequestedTheme = theme switch
-            {
-                AppThemeMode.Light => ElementTheme.Light,
-                AppThemeMode.Dark => ElementTheme.Dark,
-                _ => ElementTheme.Default
-            };
-        }
-
-        AppWindow.TitleBar.PreferredTheme = theme switch
-        {
-            AppThemeMode.Light => TitleBarTheme.Light,
-            AppThemeMode.Dark => TitleBarTheme.Dark,
-            _ => TitleBarTheme.UseDefaultAppMode
-        };
+            AppThemeMode.Light => ElementTheme.Light,
+            AppThemeMode.Dark => ElementTheme.Dark,
+            _ => ElementTheme.Default
+        });
     }
 
     public void ApplyBackdrop(AppBackdropMode backdrop)
     {
-        SystemBackdrop = backdrop switch
+        _ = App.ThemeService.SetBackdropTypeWithoutSaveAsync(backdrop switch
         {
-            AppBackdropMode.MicaAlt => new MicaBackdrop { Kind = MicaKind.BaseAlt },
-            AppBackdropMode.Acrylic => new DesktopAcrylicBackdrop(),
-            AppBackdropMode.AcrylicThin => new DesktopAcrylicBackdrop(),
-            _ => new MicaBackdrop { Kind = MicaKind.Base }
-        };
+            AppBackdropMode.MicaAlt => BackdropType.MicaAlt,
+            AppBackdropMode.Acrylic => BackdropType.Acrylic,
+            AppBackdropMode.AcrylicThin => BackdropType.AcrylicThin,
+            _ => BackdropType.Mica
+        });
     }
 
     private async void ReaderWindow_Closed(object sender, WindowEventArgs args)
@@ -84,7 +76,9 @@ public sealed partial class ReaderWindow : Window, IReaderHost
 
     public void SetReaderTitle(string? title)
     {
-        Title = TruncateTitle(title ?? string.Empty);
+        var truncatedTitle = TruncateTitle(title ?? string.Empty);
+        Title = truncatedTitle;
+        ReaderWindow_TitleBar.Title = truncatedTitle;
     }
 
     public bool ToggleReaderFullscreen()

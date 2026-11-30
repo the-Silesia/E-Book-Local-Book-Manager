@@ -29,6 +29,8 @@ namespace new_project
     public partial class App : Application
     {
         public static Window? CurrentWindow { get; private set; }
+        public static DevWinUI.ThemeService ThemeService { get; } =
+            new DevWinUI.ThemeService().ConfigureAutoSave(false);
         public static BooksViewModel LibraryViewModel { get; } = new();
         /// <summary>
         /// Initializes the singleton application object.  This is the first line of authored code
