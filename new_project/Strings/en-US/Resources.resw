@@ -303,19 +303,10 @@
   <data name="Reader_PreviousPageButton.AutomationProperties.Name" xml:space="preserve">
     <value>Previous page</value>
   </data>
-  <data name="Reader_PreviousPageButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Previous page</value>
-  </data>
   <data name="Reader_NextPageButton.AutomationProperties.Name" xml:space="preserve">
     <value>Next page</value>
   </data>
-  <data name="Reader_NextPageButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Next page</value>
-  </data>
   <data name="ReaderPage_FullScreenToggleButton.AutomationProperties.Name" xml:space="preserve">
-    <value>Toggle full screen</value>
-  </data>
-  <data name="ReaderPage_FullScreenToggleButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Toggle full screen</value>
   </data>
   <data name="ReaderPage_PageIndicator" xml:space="preserve">

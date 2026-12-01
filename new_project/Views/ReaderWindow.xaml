@@ -8,19 +8,25 @@
     mc:Ignorable="d">
 
     <Grid>
+        <!--独立阅读窗口保留标题栏，并将阅读页面放在其下方。-->
         <Grid.RowDefinitions>
+            <!--自定义标题栏提供窗口身份信息。-->
             <RowDefinition Height="Auto"/>
+            <!--阅读器页面填充窗口主体。-->
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
+        <!--标题由 ReaderPage 根据当前书籍和翻页状态更新。-->
         <TitleBar
             x:Name="ReaderWindow_TitleBar"
             IsBackButtonVisible="False"
             IsPaneToggleButtonVisible="False"
             Grid.Row="0">
             <TitleBar.IconSource>
+                <!--使用应用图标保持主窗口与阅读器窗口一致。-->
                 <ImageIconSource ImageSource="/Assets/icon.ico" />
             </TitleBar.IconSource>
         </TitleBar>
+        <!--阅读页面使用宿主参数回传标题、全屏和关闭保存请求。-->
         <Frame x:Name="ReaderFrame" Grid.Row="1"/>
     </Grid>
 </Window>

@@ -9,11 +9,13 @@
     mc:Ignorable="d">
 
     <Grid Padding="24">
+        <!--页头固定显示导入入口和页面标题。-->
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
+        <!--从文件夹导入书单，而非选择单个书籍文件。-->
         <Grid Grid.Row="0" Margin="0,0,0,16">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -34,6 +36,7 @@
         </Grid>
 
         <Grid Grid.Row="1">
+            <!--无书单时保留空状态提示和导入引导。-->
             <Grid x:Name="ListPage_nullContent_Info" Visibility="Visible">
                 <TextBlock x:Uid="ListPage_nullContent_Info_Text"
                            HorizontalAlignment="Center"
@@ -41,15 +44,19 @@
                            Style="{StaticResource TitleLargeTextBlockStyle}"/>
             </Grid>
 
+            <!--书单管理列表绑定应用级共享 BookLists 集合。-->
             <ListView x:Name="BookListsView"
                       Visibility="Collapsed"
                       IsItemClickEnabled="False"
                       ItemsSource="{Binding BookLists}">
                 <ListView.ItemTemplate>
+                    <!--右键菜单作用于当前模板项对应的书单。-->
                     <DataTemplate>
+                        <!--右键事件记录当前书单，菜单操作据此调用书库命令。-->
                         <Grid Padding="12"
                               RightTapped="BookListItem_RightTapped">
                             <Grid.ContextFlyout>
+                                <!--刷新、重命名和删除均作用于当前书单。-->
                                 <MenuFlyout>
                                     <MenuFlyoutItem x:Uid="ListPage_ContextMenu_Refresh"
                                                     Click="RefreshBookListMenuItem_Click">
@@ -71,6 +78,7 @@
                                     </MenuFlyoutItem>
                                 </MenuFlyout>
                             </Grid.ContextFlyout>
+                            <!--显示名称、授权路径与书籍数量。-->
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="48"/>
                                 <ColumnDefinition Width="*"/>

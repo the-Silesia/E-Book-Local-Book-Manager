@@ -10,6 +10,7 @@
     NavigationCacheMode="Enabled">
 
     <Page.Resources>
+        <!--卡片的收藏图标、阅读进度和悬浮提示转换器。-->
         <local:FavoriteGlyphConverter x:Key="FavoriteGlyphConverter"/>
         <local:ReadingProgressConverter x:Key="ReadingProgressConverter"/>
         <local:ReadingProgressVisibilityConverter x:Key="ReadingProgressVisibilityConverter"/>
@@ -17,23 +18,33 @@
     </Page.Resources>
 
     <Grid>
-        <!--空状态提示-->
-        <Grid x:Name="FavoritePage_nullContent_Info" Visibility="Visible">
-            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock x:Uid="FavoritePage_nullContent_Info_Text"
-                           Style="{StaticResource TitleLargeTextBlockStyle}"
-                           Margin="12"
-                           HorizontalAlignment="Center"/>
+        <!--空状态叠加在常驻内容容器中，避免最后一项移除时折叠 GridView。-->
+        <Grid x:Name="FavoritePageContent">
+            <Grid x:Name="FavoritePage_nullContent_Info"
+                  Visibility="Visible">
+                <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock x:Uid="FavoritePage_nullContent_Info_Text"
+                               Style="{StaticResource TitleLargeTextBlockStyle}"
+                               Margin="12"
+                               HorizontalAlignment="Center"/>
+                </Grid>
             </Grid>
-        </Grid>
-
-        <Grid x:Name="FavoritePageContent" Visibility="Collapsed">
             <GridView x:Name="FavoriteGridView"
                       IsItemClickEnabled="True"
                       SelectionMode="None"
                       Padding="24"
                       ItemsSource="{Binding FavoriteBooks}"
                       ItemClick="FavoriteGridView_ItemClick">
+                <!--增删过渡保留取消收藏时的离场动画，其他过渡用于入场和重排。-->
+                <!--显式配置增删、入场和重排动画，适用于差量集合通知。-->
+                <GridView.ItemContainerTransitions>
+                    <TransitionCollection>
+                        <AddDeleteThemeTransition />
+                        <EntranceThemeTransition IsStaggeringEnabled="True" />
+                        <RepositionThemeTransition />
+                    </TransitionCollection>
+                </GridView.ItemContainerTransitions>
+                <!--固定卡片网格以适配收藏页的封面尺寸。-->
                 <GridView.ItemsPanel>
                     <ItemsPanelTemplate>
                         <ItemsWrapGrid Orientation="Horizontal"
@@ -42,8 +53,10 @@
                                        ItemHeight="310"/>
                     </ItemsPanelTemplate>
                 </GridView.ItemsPanel>
+                <!--收藏卡片由共享 Book 模型提供标题、封面、状态和进度。-->
                 <GridView.ItemTemplate>
                     <DataTemplate>
+                        <!--卡片尺寸与首页保持一致，便于跨页面复用阅读状态。-->
                         <Border Width="180"
                                 Height="302"
                                 Margin="8"
@@ -54,6 +67,7 @@
                                     <RowDefinition Height="*"/>
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
+                            <!--封面和操作按钮共享上半部，阅读进度覆盖底边。-->
                                 <Grid Grid.Row="0"
                                       HorizontalAlignment="Stretch"
                                       VerticalAlignment="Stretch">
@@ -61,6 +75,7 @@
                                         <Image Source="{Binding CoverPath}"
                                                Stretch="UniformToFill"/>
                                     </Border>
+                                    <!--按钮状态直接绑定 Book.IsFavorite。-->
                                     <Grid Width="32"
                                           Height="32"
                                           HorizontalAlignment="Right"
@@ -84,6 +99,7 @@
                                             </Button.Resources>
                                         </Button>
                                     </Grid>
+                                    <!--无阅读进度时由转换器隐藏进度条。-->
                                     <ProgressBar Maximum="100"
                                                  Height="6"
                                                  VerticalAlignment="Bottom"
@@ -92,6 +108,7 @@
                                                  Visibility="{Binding ReadingProgress, Converter={StaticResource ReadingProgressVisibilityConverter}}"
                                                  Value="{Binding ReadingProgress, Converter={StaticResource ReadingProgressConverter}}"/>
                                 </Grid>
+                                <!--标题使用单行截断，完整信息通过提示显示。-->
                                 <StackPanel Grid.Row="1"
                                             Height="48"
                                             Padding="10,6"
@@ -102,7 +119,7 @@
                                                TextTrimming="CharacterEllipsis"
                                                MaxLines="1">
                                         <ToolTipService.ToolTip>
-                                            <ToolTip Content="{Binding Converter={StaticResource BookTooltipConverter}}"/>
+                                            <ToolTip Content="{Binding TooltipBindingSource, Converter={StaticResource BookTooltipConverter}}"/>
                                         </ToolTipService.ToolTip>
                                     </TextBlock>
                                 </StackPanel>

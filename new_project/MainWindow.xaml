@@ -9,10 +9,11 @@
     mc:Ignorable="d">
 
     <Grid>
+        <!--主窗口由标题栏和主体导航区垂直组成。-->
         <Grid.RowDefinitions>
-            <!--TitleBar-->
+            <!--窗口标题栏与搜索区域。-->
             <RowDefinition Height="Auto"/>
-            <!--NavigationView-->
+            <!--页面导航和内容 Frame。-->
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <!--标题栏-->
@@ -23,11 +24,13 @@
             BackRequested="MainWindowTitleBar_BackRequested"
             IsPaneToggleButtonVisible="True"
             PaneToggleRequested="MainWindowTitleBar_PaneToggleRequested">
+            <!--应用图标保持与窗口主题无关。-->
             <TitleBar.IconSource>
+                <!--窗口图标由包内应用图标提供。-->
                 <ImageIconSource ImageSource="/Assets/icon.ico"/>
             </TitleBar.IconSource>
             <TitleBar.Content>
-                <!--标题栏搜索框-->
+                <!--标题栏搜索框把输入转发给当前支持搜索的页面。-->
                 <AutoSuggestBox
                     x:Uid="mainWindowSearchingBox"
                     Width="360"
@@ -45,16 +48,18 @@
             IsBackButtonVisible="Collapsed"
             IsPaneToggleButtonVisible="False"
             ItemInvoked="mainWindowNavView_ItemInvoked">
-            <!--覆盖内容区资源-->
+            <!--覆盖内容区资源，使页面内容承接窗口背景材质。-->
             <NavigationView.Resources>
+                <!--透明内容背景允许系统背景材质透出。-->
                 <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent"/>
             </NavigationView.Resources>
-            <!--导航项-->
+            <!--主导航入口；Tag 由窗口代码映射到对应页面类型。-->
             <NavigationView.MenuItems>
                 <NavigationViewItem x:Uid="mainWindowNav_Home" Icon="Library" Tag="Home" IsSelected="True"/>
                 <NavigationViewItem x:Uid="mainWindowNav_Collection" Icon="Favorite" Tag="Collection"/>
                 <NavigationViewItem x:Uid="mainWindowNav_List" Icon="List" Tag="List"/>
             </NavigationView.MenuItems>
+            <!--所有主页面复用此 Frame，以支持返回导航。-->
             <Frame x:Name="mainWindowNavFrame"/>
         </NavigationView>
     </Grid>

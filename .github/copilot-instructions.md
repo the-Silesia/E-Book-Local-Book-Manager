@@ -10,6 +10,7 @@
 - 书籍时间字段统一使用 DateTimeOffset，并始终以 UTC 时间保存和读取。
 - 修改项目时必须严格遵守仓库已有约束，尤其是 .github/copilot-instructions.md：数据库持久化书籍和收藏等业务数据、JSON 持久化应用设置；用户源文件只读；当前阅读器支持范围不扩展到未支持格式。
 - 阅读器窗口行为约定：默认使用独立 ReaderWindow 打开所有阅读入口；设置开关暂不创建 UI，仅预留 ReaderOpenMode 枚举和默认字段，关闭后使用 MainWindow 内嵌 ReaderPage；ReaderWindow 标题最多 40 个字符，超出末尾使用省略号；关闭窗口和翻页时保存阅读进度。
+- 代码注释标准调整为：至少 20% 的非平凡类型、方法或逻辑区块有有效说明；不要求按注释行数占代码行数计算，避免逐行复述代码。
 
 ## UI 资源使用约定
 - 应用优先使用 WinUI 3 提供的 Iconography 图标资源、Typography StaticResource 资源和 ThemeResource 资源，避免重复定义同类 UI 资源。后续界面设计、代码和文档应遵循此约定。

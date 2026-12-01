@@ -12,7 +12,9 @@ namespace new_project.Services;
 
 public sealed class BookScanner
 {
+    //资源用于返回可本地化的压缩包路径校验错误。
     private static readonly ResourceLoader ResourceLoader = ResourceLoader.GetForViewIndependentUse();
+    //目录扫描器只把这些图片扩展名识别为可阅读图片。
     private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".png",
@@ -21,11 +23,13 @@ public sealed class BookScanner
         ".webp"
     };
 
+    //当前支持识别为文档书籍的扩展名。
     private static readonly HashSet<string> DocumentExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".pdf"
     };
 
+    //递归扫描用户选择的目录，并返回书籍元数据而不修改源文件。
     public async Task<IReadOnlyList<BookScanResult>> ScanAsync(
         StorageFolder folder,
         string sourceAccessToken)
@@ -36,6 +40,7 @@ public sealed class BookScanner
         return results;
     }
 
+    //先识别当前目录的文件，再扫描子目录；图片集合按目录聚合。
     private async Task ScanDirectoryAsync(
         StorageFolder directory,
         List<BookScanResult> results,
@@ -55,12 +60,14 @@ public sealed class BookScanner
 
             if (ImageExtensions.Contains(extension))
             {
+                //同一目录下的散图组成一个连续图片书。
                 imageFiles.Add(file);
                 continue;
             }
 
             if (DocumentExtensions.Contains(extension))
             {
+                //优先读取文档元数据，缺少标题时回退到文件名。
                 var fallbackTitle = Path.GetFileNameWithoutExtension(file.Name);
                 var title = await BookMetadataReader.ReadTitleAsync(file, fallbackTitle);
                 results.Add(new BookScanResult
@@ -76,12 +83,14 @@ public sealed class BookScanner
 
             if (extension.Equals(".zip", StringComparison.OrdinalIgnoreCase))
             {
+                //压缩包仅在满足支持的归档结构时作为书籍导入。
                 await ScanArchiveAsync(file, results, sourceAccessToken, relativePath);
             }
         }
 
         if (imageFiles.Count > 0)
         {
+            //记录图片源路径和相对路径，供阅读器与重新授权访问使用。
             var imageRelativePaths = imageFiles
                 .Select(file => CombineRelativePath(relativeDirectoryPath, file.Name))
                 .ToArray();
@@ -99,6 +108,7 @@ public sealed class BookScanner
             });
         }
 
+        //保持文件夹扫描顺序稳定，便于书库同步结果保持一致。
         var childDirectories = (await directory.GetFoldersAsync())
             .OrderBy(child => child.Name, StringComparer.OrdinalIgnoreCase);
         foreach (var childDirectory in childDirectories)
@@ -113,6 +123,7 @@ public sealed class BookScanner
         }
     }
 
+    //识别根目录形式的图片压缩包；嵌套归档内容在其他路径校验中处理。
     private async Task ScanArchiveAsync(
         StorageFile archiveFile,
         List<BookScanResult> results,
@@ -120,6 +131,7 @@ public sealed class BookScanner
         string archiveRelativePath)
     {
         var archiveEntries = await ReadArchiveEntriesAsync(archiveFile);
+        //当前阅读器仅支持压缩包根目录直接包含图片的阅读形式。
         if (archiveEntries.Any(entry => entry.IsDirectory || entry.RelativePath.Contains('/')))
         {
             return;
@@ -129,6 +141,7 @@ public sealed class BookScanner
             .Where(entry => !entry.IsDirectory && ImageExtensions.Contains(entry.Extension))
             .OrderBy(entry => entry.FileName, StringComparer.OrdinalIgnoreCase)
             .ToArray();
+        //没有可识别图片时不把普通 ZIP 误报为图片书。
         if (imageEntries.Length == 0)
         {
             return;
@@ -145,6 +158,7 @@ public sealed class BookScanner
         });
     }
 
+    //读取 ZIP 条目元数据并拒绝大小写不敏感的重复路径。
     private static async Task<IReadOnlyList<ArchiveEntryInfo>> ReadArchiveEntriesAsync(StorageFile archiveFile)
     {
         await using var inputStream = await archiveFile.OpenStreamForReadAsync();
@@ -152,6 +166,7 @@ public sealed class BookScanner
         var entries = new List<ArchiveEntryInfo>();
         var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+        //归一化路径后再做重复检查，避免分隔符差异绕过校验。
         foreach (var entry in archive.Entries)
         {
             var segments = SplitArchivePath(entry.FullName);
@@ -178,6 +193,7 @@ public sealed class BookScanner
         return entries;
     }
 
+    //将归档文件按目录分组，为后续扫描结果构造提供统一视图。
     private static IReadOnlyList<ArchiveGroup> ClassifyArchiveEntries(
         IReadOnlyList<ArchiveEntryInfo> entries,
         string archiveName)
@@ -205,6 +221,7 @@ public sealed class BookScanner
             .ToArray();
     }
 
+    //优先复用已创建分组；根目录组使用压缩包文件名作为标题。
     private static ArchiveGroup GetOrCreateGroup(
         Dictionary<string, ArchiveGroup> groups,
         string directoryPath,
@@ -224,6 +241,7 @@ public sealed class BookScanner
         return group;
     }
 
+    //将归档内文档和图片分别转换为可持久化的扫描结果。
     private static void AddArchiveGroupResults(
         StorageFile archiveFile,
         string archiveRelativePath,
@@ -267,6 +285,7 @@ public sealed class BookScanner
         });
     }
 
+    //保留每个归档目录下的图片和文档清单。
     private sealed class ArchiveGroup(string relativeDirectoryPath, string title)
     {
         public string RelativeDirectoryPath { get; } = relativeDirectoryPath;
@@ -275,6 +294,7 @@ public sealed class BookScanner
         public List<ArchiveEntryInfo> Documents { get; } = [];
     }
 
+    //保存规范化后的归档路径、文件名、扩展名和目录标记。
     private sealed record ArchiveEntryInfo(
         string RelativePath,
         string DirectoryPath,
@@ -282,6 +302,7 @@ public sealed class BookScanner
         string Extension,
         bool IsDirectory);
 
+    //拒绝路径穿越和盘符语法，避免归档条目逃出压缩包命名空间。
     private static IReadOnlyList<string> SplitArchivePath(string entryPath)
     {
         var segments = entryPath
@@ -298,6 +319,7 @@ public sealed class BookScanner
         return segments;
     }
 
+    //使用统一的正斜杠格式记录授权目录内的相对位置。
     private static string CombineRelativePath(string directoryPath, string name)
     {
         return string.IsNullOrEmpty(directoryPath)
@@ -305,6 +327,7 @@ public sealed class BookScanner
             : $"{directoryPath}/{name}";
     }
 
+    //根据文件扩展名映射阅读器格式，未支持格式保持 Unknown。
     private static BookFormat GetDocumentFormat(string extension)
     {
         return extension.ToLowerInvariant() switch

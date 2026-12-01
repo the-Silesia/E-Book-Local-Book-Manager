@@ -1,22 +1,6 @@
 ﻿using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Data;
-using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Navigation;
-using Microsoft.UI.Xaml.Shapes;
-using new_project.ViewModels;
 using new_project.Services;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
-using Windows.ApplicationModel;
-using Windows.ApplicationModel.Activation;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
+using new_project.ViewModels;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -28,9 +12,12 @@ namespace new_project
     /// </summary>
     public partial class App : Application
     {
+        //保存当前主窗口引用，供跨页面窗口操作和系统窗口句柄访问使用。
         public static Window? CurrentWindow { get; private set; }
+        //主题服务在应用级共享，避免页面各自维护互相冲突的主题状态。
         public static DevWinUI.ThemeService ThemeService { get; } =
             new DevWinUI.ThemeService().ConfigureAutoSave(false);
+        //书库数据与书单状态贯穿应用生命周期，由所有页面共享。
         public static BooksViewModel LibraryViewModel { get; } = new();
         /// <summary>
         /// Initializes the singleton application object.  This is the first line of authored code
@@ -38,6 +25,7 @@ namespace new_project
         /// </summary>
         public App()
         {
+            //加载应用级 XAML 资源和组件。
             InitializeComponent();
         }
 
@@ -47,8 +35,10 @@ namespace new_project
         /// <param name="args">Details about the launch request and process.</param>
         protected override async void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
+            //先恢复用户设置，再创建窗口以确保初始主题和阅读器选项生效。
             await AppSettingsService.LoadAsync();
             CurrentWindow = new MainWindow();
+            //激活主窗口并进入应用界面。
             CurrentWindow.Activate();
         }
     }

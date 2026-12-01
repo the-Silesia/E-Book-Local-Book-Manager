@@ -10,6 +10,7 @@ namespace new_project.Services;
 
 public static class BookMetadataReader
 {
+    //按扩展名读取支持格式的元数据；解析失败时使用调用方提供的文件名。
     public static async Task<string> ReadTitleAsync(StorageFile file, string fallbackTitle)
     {
         var extension = file.FileType;
@@ -35,6 +36,7 @@ public static class BookMetadataReader
 
     private static async Task<string?> ReadEpubTitleAsync(StorageFile file)
     {
+        //EPUB 是 ZIP 容器，先从 container.xml 找到 OPF 包文档。
         await using var stream = await file.OpenStreamForReadAsync();
         using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
         var containerEntry = archive.GetEntry("META-INF/container.xml");
@@ -67,6 +69,7 @@ public static class BookMetadataReader
 
     private static async Task<string?> ReadPdfTitleAsync(StorageFile file)
     {
+        //轻量解析 PDF 标题字符串或十六进制字符串，不修改原始文档。
         await using var stream = await file.OpenStreamForReadAsync();
         using var memoryStream = new MemoryStream();
         await stream.CopyToAsync(memoryStream);
@@ -122,6 +125,7 @@ public static class BookMetadataReader
 
     private static string? DecodePdfText(byte[] bytes)
     {
+        //根据 BOM 选择 UTF-16 字节序；无 BOM 时按 UTF-8 解码。
         if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
         {
             return Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2).Trim();
@@ -137,6 +141,7 @@ public static class BookMetadataReader
 
     private static bool IsUsablePdfTitle(string? title)
     {
+        //纯数字标题通常是页码或占位值，优先使用文件名回退标题。
         return !string.IsNullOrWhiteSpace(title)
             && title.Any(character => !char.IsDigit(character));
     }

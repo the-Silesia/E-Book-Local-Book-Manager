@@ -8,8 +8,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Windows.Storage.Pickers;
 using Windows.ApplicationModel.Resources;
+using Windows.Storage.Pickers;
 using WinRT.Interop;
 
 // To learn more about WinUI, the WinUI project structure,
@@ -22,11 +22,15 @@ namespace new_project.Views
     /// </summary>
     public sealed partial class HomePage : Page, IBookSearchPage
     {
+        //首页书籍与书单使用 App 持有的共享业务状态。
         private BooksViewModel ViewModel => App.LibraryViewModel;
+        //仅管理首页搜索、排序和显示集合的页面投影。
         private HomePageViewModel HomeViewModel { get; }
+        //文件夹授权与本地化提示由页面事件处理器复用。
         private readonly FolderAccessService _folderAccessService = new();
         private readonly ResourceLoader _resourceLoader = ResourceLoader.GetForViewIndependentUse();
 
+        //初始化页面绑定，并将首页网格绑定到专用投影 ViewModel。
         public HomePage()
         {
             InitializeComponent();
@@ -35,20 +39,30 @@ namespace new_project.Views
             BookGridView.DataContext = HomeViewModel;
         }
 
+        //主窗口搜索框通过此契约更新首页查询。
         public void SetBookSearchQuery(string? query)
         {
             HomeViewModel.SetSearchQuery(query);
             UpdateViewState();
         }
 
+        //首次进入时加载书库，之后重新应用当前筛选并刷新书单菜单。
         protected override async void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
-
             try
             {
-                await ViewModel.LoadAsync();
-                HomeViewModel.Refresh();
+                var alreadyLoaded = ViewModel.HasLoaded;
+                if (!alreadyLoaded)
+                {
+                    await ViewModel.LoadAsync();
+                }
+
+                if (alreadyLoaded)
+                {
+                    HomeViewModel.Refresh();
+                }
+
                 BuildBookListFilterMenu();
                 UpdateViewState();
             }
@@ -58,6 +72,7 @@ namespace new_project.Views
             }
         }
 
+        //选择文件夹、扫描并确认后导入为一个 BookList。
         private async void HomePageImportButton_Click(object sender, RoutedEventArgs e)
         {
             if (App.CurrentWindow is null)
@@ -65,6 +80,7 @@ namespace new_project.Views
                 return;
             }
 
+            //FolderPicker 在 WinUI 桌面应用中需要初始化所属窗口句柄。
             var picker = new FolderPicker();
             picker.FileTypeFilter.Add("*");
             InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.CurrentWindow));
@@ -84,6 +100,7 @@ namespace new_project.Views
                     return;
                 }
 
+                //将扫描结果交给用户确认后才持久化导入。
                 var resultDialog = new ContentDialog
                 {
                     XamlRoot = XamlRoot,
@@ -102,7 +119,6 @@ namespace new_project.Views
                 }
 
                 await ViewModel.ImportBookListAsync(folder, futureAccessToken, scanResults);
-                HomeViewModel.Refresh();
                 BuildBookListFilterMenu();
                 UpdateViewState();
             }
@@ -112,10 +128,12 @@ namespace new_project.Views
             }
         }
 
+        //显示非阻塞进度对话框，并保证扫描结束时关闭对话框。
         private async Task<IReadOnlyList<BookScanResult>?> ScanFolderAsync(
             Windows.Storage.StorageFolder folder,
             string futureAccessToken)
         {
+            //无 XamlRoot 时不能显示对话框，直接取消扫描界面流程。
             if (XamlRoot is null)
             {
                 return null;
@@ -152,12 +170,12 @@ namespace new_project.Views
             }
         }
 
+            //刷新入口重新扫描已经授权的所有书单。
         private async void RefreshButton_Click(object sender, RoutedEventArgs e)
         {
             try
             {
                 await ViewModel.RefreshBookListsAsync();
-                HomeViewModel.Refresh();
                 BuildBookListFilterMenu();
                 UpdateViewState();
             }
@@ -167,6 +185,7 @@ namespace new_project.Views
             }
         }
 
+        //点击书籍卡片后交由当前应用窗口选择阅读器打开方式。
         private void BookGridView_ItemClick(object sender, ItemClickEventArgs e)
         {
             if (e.ClickedItem is Book book)
@@ -178,6 +197,7 @@ namespace new_project.Views
             }
         }
 
+        //收藏变更通过共享 ViewModel 先写数据库再更新模型状态。
         private async void FavoriteButton_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not Button button || button.DataContext is not Book book)
@@ -195,6 +215,7 @@ namespace new_project.Views
             }
         }
 
+        //菜单 Tag 转换为枚举后交由首页投影应用排序。
         private void SortMenuItem_Click(object sender, RoutedEventArgs e)
         {
             if (sender is RadioMenuFlyoutItem { Tag: string tag }
@@ -204,25 +225,45 @@ namespace new_project.Views
             }
         }
 
-        private void BookListFilterItem_Click(object sender, RoutedEventArgs e)
+        //单项或全选变化持久化到书单可见属性，再刷新菜单状态。
+        private async void BookListFilterItem_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not ToggleMenuFlyoutItem item)
             {
                 return;
             }
 
-            if (item.Tag is int bookListId)
+            try
             {
-                HomeViewModel.SetBookListSelected(bookListId, item.IsChecked);
-                UpdateAllBookListsFilterItem();
+                if (item.Tag is int bookListId)
+                {
+                    var bookList = ViewModel.BookLists.FirstOrDefault(candidate => candidate.Id == bookListId);
+                    if (bookList is null)
+                    {
+                        return;
+                    }
+
+                    await ViewModel.SetBookListVisibilityAsync(bookList, item.IsChecked);
+                    HomeViewModel.RefreshBookListVisibility();
+                    UpdateAllBookListsFilterItem();
+                }
+                else
+                {
+                    await ViewModel.SetAllBookListsVisibilityAsync(item.IsChecked);
+                    HomeViewModel.RefreshBookListVisibility();
+                    UpdateBookListFilterItemStates();
+                }
             }
-            else
+            catch (Exception exception)
             {
-                HomeViewModel.SetAllBookListsSelected(item.IsChecked);
-                UpdateBookListFilterItemStates();
+                item.IsChecked = item.Tag is int id
+                    ? ViewModel.BookLists.FirstOrDefault(bookList => bookList.Id == id)?.IsVisibility ?? !item.IsChecked
+                    : ViewModel.BookLists.All(bookList => bookList.IsVisibility);
+                await ShowErrorAsync(exception.Message);
             }
         }
 
+        //根据书库是否为空和是否存在书单切换空状态及工具栏。
         private void UpdateViewState()
         {
             var hasBooks = ViewModel.Books.Count > 0;
@@ -230,9 +271,9 @@ namespace new_project.Views
             HomePage_nullContent_Info.Visibility = hasBooks ? Visibility.Collapsed : Visibility.Visible;
             HomePageCommandBar.Visibility = hasBookLists ? Visibility.Visible : Visibility.Collapsed;
             HomePageContent.Visibility = hasBooks ? Visibility.Visible : Visibility.Collapsed;
-            HomeViewModel.Refresh();
         }
 
+        //根据持久化的 IsVisibility 属性构建书单筛选菜单。
         private void BuildBookListFilterMenu()
         {
             if (BookmarksButton.Flyout is not MenuFlyout menuFlyout)
@@ -241,12 +282,13 @@ namespace new_project.Views
             }
 
             var bookListIds = ViewModel.BookLists.Select(bookList => bookList.Id).ToHashSet();
+            var visibleBookListCount = ViewModel.BookLists.Count(bookList => bookList.IsVisibility);
 
             menuFlyout.Items.Clear();
             var allItem = new ToggleMenuFlyoutItem
             {
                 Text = GetString("HomePage_BookListFilter_All_Text"),
-                IsChecked = bookListIds.Count > 0 && HomeViewModel.SelectedBookListIds.Count == bookListIds.Count
+                IsChecked = bookListIds.Count > 0 && visibleBookListCount == bookListIds.Count
             };
             allItem.Click += BookListFilterItem_Click;
             menuFlyout.Items.Add(allItem);
@@ -257,13 +299,14 @@ namespace new_project.Views
                 {
                     Text = bookList.ListName,
                     Tag = bookList.Id,
-                    IsChecked = HomeViewModel.SelectedBookListIds.Contains(bookList.Id)
+                    IsChecked = bookList.IsVisibility
                 };
                 item.Click += BookListFilterItem_Click;
                 menuFlyout.Items.Add(item);
             }
         }
 
+        //单项勾选变化后重新计算“全部”菜单项状态。
         private void UpdateAllBookListsFilterItem()
         {
             if (BookmarksButton.Flyout is not MenuFlyout menuFlyout)
@@ -274,11 +317,12 @@ namespace new_project.Views
             var allItem = menuFlyout.Items.OfType<ToggleMenuFlyoutItem>().FirstOrDefault(item => item.Tag is null);
             if (allItem is not null)
             {
-                    allItem.IsChecked = ViewModel.BookLists.Count > 0
-                    && HomeViewModel.SelectedBookListIds.Count == ViewModel.BookLists.Count;
+                allItem.IsChecked = ViewModel.BookLists.Count > 0
+                && ViewModel.BookLists.All(bookList => bookList.IsVisibility);
             }
         }
 
+        //全选变化后将各菜单项恢复为模型中的持久化状态。
         private void UpdateBookListFilterItemStates()
         {
             if (BookmarksButton.Flyout is not MenuFlyout menuFlyout)
@@ -290,13 +334,15 @@ namespace new_project.Views
             {
                 if (item.Tag is int bookListId)
                 {
-                    item.IsChecked = HomeViewModel.SelectedBookListIds.Contains(bookListId);
+                    item.IsChecked = ViewModel.BookLists
+                        .FirstOrDefault(bookList => bookList.Id == bookListId)?.IsVisibility ?? false;
                 }
             }
 
             UpdateAllBookListsFilterItem();
         }
 
+        //使用页面资源显示统一的扫描、导入和操作错误。
         private async Task ShowErrorAsync(string message)
         {
             if (XamlRoot is null)
@@ -314,6 +360,7 @@ namespace new_project.Views
             await dialog.ShowAsync();
         }
 
+        //读取当前语言对应的字符串资源。
         private string GetString(string resourceKey)
         {
             return _resourceLoader.GetString(resourceKey);

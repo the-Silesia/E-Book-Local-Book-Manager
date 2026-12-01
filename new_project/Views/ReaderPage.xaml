@@ -5,10 +5,13 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    mc:Ignorable="d">
+    mc:Ignorable="d"
+    KeyboardAcceleratorPlacementMode="Hidden">
+    <!--分页阅读快捷键与页面按钮共用同一翻页处理逻辑。-->
     <Page.KeyboardAccelerators>
         <KeyboardAccelerator Key="Left"
                              Invoked="ReaderPageKeyboardAccelerator_Invoked"/>
+        <!--右方向和空格均前进一页。-->
         <KeyboardAccelerator Key="Right"
                              Invoked="ReaderPageKeyboardAccelerator_Invoked"/>
         <KeyboardAccelerator Key="Space"
@@ -16,99 +19,115 @@
     </Page.KeyboardAccelerators>
 
     <Grid Padding="24">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+        <!--三种阅读模式独立承载内容，通过 Grid 可见性切换。-->
+        <!--现有 PDF 和图片书分页阅读界面及其专属进度栏。-->
+        <Grid x:Name="ReaderPage_ImageModeGrid">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0"
-              PointerWheelChanged="ReaderContent_PointerWheelChanged">
-            <ScrollViewer x:Name="ReaderScrollViewer"
-                          Padding="8,16"
-                          VerticalScrollBarVisibility="Auto"
-                          ViewChanged="ReaderScrollViewer_ViewChanged">
-                <TextBlock x:Name="ReaderTextBlock"
-                           TextWrapping="Wrap"
-                           Style="{StaticResource BodyTextBlockStyle}"/>
-            </ScrollViewer>
+            <Grid Grid.Row="0"
+                  PointerWheelChanged="ReaderContent_PointerWheelChanged">
+                <ScrollViewer x:Name="ReaderScrollViewer"
+                              Padding="8,16"
+                              VerticalScrollBarVisibility="Auto"
+                              ViewChanged="ReaderScrollViewer_ViewChanged">
+                    <TextBlock x:Name="ReaderTextBlock"
+                               TextWrapping="Wrap"
+                               Style="{StaticResource BodyTextBlockStyle}"/>
+                </ScrollViewer>
 
-            <Grid x:Name="PagedReaderPanel"
-                  Visibility="Collapsed"
-                  Background="Transparent"
-                  PointerPressed="PagedReaderPanel_PointerPressed">
-                <Image x:Name="PagedReaderImage"
-                       Stretch="Uniform"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"/>
+                <Grid x:Name="PagedReaderPanel"
+                      Visibility="Collapsed"
+                      Background="Transparent"
+                      PointerPressed="PagedReaderPanel_PointerPressed">
+                    <Image x:Name="PagedReaderImage"
+                           Stretch="Uniform"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+                </Grid>
+
+                <!--分页模式导航按钮仅在 PDF 或图片书加载后显示。-->
+                <Button x:Name="PreviousPageButton"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Click="PreviousPageButton_Click"
+                        Visibility="Collapsed"
+                        Margin="0,0,12,0"
+                        x:Uid="Reader_PreviousPageButton">
+                    <FontIcon Glyph="&#xE76B;" />
+                </Button>
+                <Button x:Name="NextPageButton"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Click="NextPageButton_Click"
+                        Visibility="Collapsed"
+                        Margin="12,0,0,0"
+                        x:Uid="Reader_NextPageButton">
+                    <FontIcon Glyph="&#xE76C;" />
+                </Button>
             </Grid>
 
-            <Button x:Name="PreviousPageButton"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Center"
-                    Click="PreviousPageButton_Click"
-                    Visibility="Collapsed"
-                    Margin="0,0,12,0"
-                    x:Uid="Reader_PreviousPageButton"
-					>
-				<FontIcon Glyph="&#xE76B;" />
-            </Button>
-            <Button x:Name="NextPageButton"
+            <!--底栏显示阅读进度、页码输入和页数信息。-->
+            <Grid x:Name="ReaderProgressPanel"
+                  Grid.Row="1"
+                  Margin="8,16,8,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ProgressBar Grid.Column="0"
+                             x:Name="ReadingProgressBar"
+                             Height="4"
+                             Minimum="0"
+                             Maximum="1"
+                             VerticalAlignment="Center"/>
+                <!--文本进度与分页页码共用底栏空间。-->
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Margin="12,0,0,0"
+                            VerticalAlignment="Center">
+                    <NumberBox x:Name="PageNumberBox"
+                               Width="100"
+                               Minimum="1"
+                               SpinButtonPlacementMode="Compact"
+                               SmallChange="1"
+                               LargeChange="1"
+                               Visibility="Collapsed"
+                               VerticalAlignment="Center"
+                               KeyDown="PageNumberBox_KeyDown"
+                               LostFocus="PageNumberBox_LostFocus"/>
+                    <!--分页总数由当前 PDF 页数或图片清单长度提供。-->
+                    <TextBlock x:Name="PageCountText"
+                               Margin="8,0,0,0"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               VerticalAlignment="Center"/>
+                    <TextBlock x:Name="ReadingProgressText"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+
+            <!--全屏按钮由阅读器宿主负责切换窗口展示状态。-->
+            <Button x:Name="FullScreenToggleButton"
+                    Grid.Row="0"
                     HorizontalAlignment="Right"
-                    VerticalAlignment="Center"
-                    Click="NextPageButton_Click"
-                    Visibility="Collapsed"
-                    Margin="12,0,0,0"
-                    x:Uid="Reader_NextPageButton">
-                <FontIcon Glyph="&#xE76C;" />
+                    VerticalAlignment="Top"
+                    Margin="8"
+                    Click="FullScreenToggleButton_Click"
+                    x:Uid="ReaderPage_FullScreenToggleButton">
+                <!--图标随全屏状态在进入和退出之间切换。-->
+                <FontIcon x:Name="FullScreenToggleIcon"
+                          Glyph="&#xE740;"/>
             </Button>
         </Grid>
 
-        <Grid x:Name="ReaderProgressPanel"
-              Grid.Row="1"
-              Margin="8,16,8,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <ProgressBar Grid.Column="0"
-                         x:Name="ReadingProgressBar"
-                         Height="4"
-                         Minimum="0"
-                         Maximum="1"
-                         VerticalAlignment="Center"/>
-            <StackPanel Grid.Column="1"
-                        Orientation="Horizontal"
-                        Margin="12,0,0,0"
-                        VerticalAlignment="Center">
-                <NumberBox x:Name="PageNumberBox"
-                           Width="100"
-                           Minimum="1"
-                           SpinButtonPlacementMode="Compact"
-                           SmallChange="1"
-                           LargeChange="1"
-                           Visibility="Collapsed"
-                           VerticalAlignment="Center"
-                           KeyDown="PageNumberBox_KeyDown"
-                           LostFocus="PageNumberBox_LostFocus"/>
-                <TextBlock x:Name="PageCountText"
-                           Margin="8,0,0,0"
-                           Style="{StaticResource CaptionTextBlockStyle}"
-                           VerticalAlignment="Center"/>
-                <TextBlock x:Name="ReadingProgressText"
-                           Style="{StaticResource CaptionTextBlockStyle}"
-                           VerticalAlignment="Center"/>
-            </StackPanel>
-        </Grid>
+        <!--预留纯文本阅读界面。-->
+        <Grid x:Name="ReaderPage_TxtModeGrid" Visibility="Collapsed"/>
 
-        <Button x:Name="FullScreenToggleButton"
-                Grid.Row="0"
-                HorizontalAlignment="Right"
-                VerticalAlignment="Top"
-                Margin="8"
-                Click="FullScreenToggleButton_Click"
-                 x:Uid="ReaderPage_FullScreenToggleButton">
-            <FontIcon x:Name="FullScreenToggleIcon"
-                      Glyph="&#xE740;"/>
-        </Button>
+        <!--预留 EPUB 阅读界面。-->
+        <Grid x:Name="ReaderPage_EpubModeGrid" Visibility="Collapsed"/>
+
     </Grid>
 </Page>

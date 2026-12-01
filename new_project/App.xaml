@@ -4,13 +4,16 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:new_project">
+    <!--WinUI 控件默认资源及 DevWinUI 主题材质资源。-->
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <!--WinUI 控件库提供系统控件默认样式。-->
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+                <!--DevWinUI 字典提供主题与背景材质样式。-->
                 <ResourceDictionary Source="ms-appx:///DevWinUI/Themes/Generic.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <!-- Other app resources here -->
+            <!--应用级共享资源放置在此字典中。-->
         </ResourceDictionary>
     </Application.Resources>
 </Application>

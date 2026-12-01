@@ -10,9 +10,13 @@
     NavigationCacheMode="Enabled">
 
     <Page.Resources>
+        <!--收藏状态字形转换器供封面卡片收藏按钮使用。-->
         <local:FavoriteGlyphConverter x:Key="FavoriteGlyphConverter"/>
+        <!--进度数值转换器生成百分比进度条。-->
         <local:ReadingProgressConverter x:Key="ReadingProgressConverter"/>
+        <!--零进度时隐藏卡片和提示中的进度条。-->
         <local:ReadingProgressVisibilityConverter x:Key="ReadingProgressVisibilityConverter"/>
+        <!--悬浮提示组合书名、进度及最后阅读时间。-->
         <local:BookTooltipConverter x:Key="BookTooltipConverter"/>
     </Page.Resources>
 
@@ -47,34 +51,34 @@
                         IsOpen="False"
                         DefaultLabelPosition="Right"
                         Visibility="Collapsed">
-                <!--排序按钮-->
+                <!--排序菜单由 HomePageViewModel 执行排序，不重排卡片模板。-->
                 <AppBarButton x:Name="SortButton"
                               Icon="Sort"
                               x:Uid="HomePage_AppBarButton_Sort">
                     <Button.Flyout>
                         <MenuFlyout>
-                            <!--按最后阅读时间排序 默认选择-->
+                            <!--默认按最后阅读时间排序。-->
                             <RadioMenuFlyoutItem x:Uid="HomePage_AppBarButton_Sort_SortByLastReadTime"
                                                  GroupName="HomePageSortGroup"
                                                  IsChecked="True"
                                                  Tag="LastRead"
                                                  Click="SortMenuItem_Click"/>
-                            <!--按添加时间排序 从后往前-->
+                            <!--按添加时间由新到旧排序。-->
                             <RadioMenuFlyoutItem x:Uid="HomePage_AppBarButton_Sort_SortByTime_LASTtoEARLY"
                                                  GroupName="HomePageSortGroup"
                                                  Tag="AddedDescending"
                                                  Click="SortMenuItem_Click"/>
-                            <!--按添加时间排序 从前往后-->
+                            <!--按添加时间由旧到新排序。-->
                             <RadioMenuFlyoutItem x:Uid="HomePage_AppBarButton_Sort_SortByTime_EARLYtoLAST"
                                                  GroupName="HomePageSortGroup"
                                                  Tag="AddedAscending"
                                                  Click="SortMenuItem_Click"/>
-                            <!--按名称排序 A-Z-->
+                            <!--按标题升序排序。-->
                             <RadioMenuFlyoutItem x:Uid="HomePage_AppBarButton_Sort_SortByName_AtoZ"
                                                  GroupName="HomePageSortGroup"
                                                  Tag="NameAscending"
                                                  Click="SortMenuItem_Click"/>
-                            <!--按名称排序 Z-A-->
+                            <!--按标题降序排序。-->
                             <RadioMenuFlyoutItem x:Uid="HomePage_AppBarButton_Sort_SortByName_ZtoA"
                                                  GroupName="HomePageSortGroup"
                                                  Tag="NameDescending"
@@ -82,35 +86,43 @@
                         </MenuFlyout>
                     </Button.Flyout>
                 </AppBarButton>
-                <!--书单筛选-->
+                <!--书单勾选状态来自数据库持久化的 BookList.IsVisibility。-->
                 <AppBarButton x:Name="BookmarksButton"
                               Icon="Bookmarks"
                               x:Uid="HomePage_AppBarButton_Bookmarks">
                     <Button.Flyout>
                         <MenuFlyout>
-                            <!--按书单名绑定添加ToggleMenuFlyoutItem，默认全选-->
+                            <!--菜单项由代码按当前书单动态生成。-->
                         </MenuFlyout>
                     </Button.Flyout>
                 </AppBarButton>
-                <!--书单更新扫描-->
+                <!--重新扫描已授权目录并同步数据库书单关系。-->
                 <AppBarButton Icon="Refresh"
                               x:Uid="HomePage_AppBarButton_Refresh"
                               Click="RefreshButton_Click"/>
-                <!--添加新书单-->
+                <!--仍按文件夹导入，避免把目录中的单个文件误建为书单。-->
                 <AppBarButton Icon="Add"
                               x:Uid="HomePage_AppBarButton_Add"
                               Click="HomePageImportButton_Click"/>
             </CommandBar>
-            <!--内容区 带滚动条-->
+            <!--主内容区保持用户完成的卡片布局，仅承载当前筛选结果。-->
             <Grid x:Name="HomePageContent" Grid.Row="1">
-                <!--GridView自带ScrollViewer-->
+                <!--GridView 自带滚动容器，项目源绑定差量显示集合。-->
                 <GridView x:Name="BookGridView"
                           IsItemClickEnabled="True"
                           SelectionMode="None"
                           Padding="24"
                           ItemsSource="{Binding DisplayedBooks}"
                           ItemClick="BookGridView_ItemClick">
-                    <!--局定义：控制卡片如何换行和间距 -->
+                    <GridView.ItemContainerTransitions>
+                        <!--显式列出增删、入场和重排动画，确保首页与收藏页动画体验一致。-->
+                        <TransitionCollection>
+                            <AddDeleteThemeTransition />
+                            <EntranceThemeTransition IsStaggeringEnabled="True" />
+                            <RepositionThemeTransition />
+                        </TransitionCollection>
+                    </GridView.ItemContainerTransitions>
+                    <!--网格面板控制固定卡片尺寸与换行。-->
                     <GridView.ItemsPanel>
                         <ItemsPanelTemplate>
                             <ItemsWrapGrid Orientation="Horizontal"
@@ -119,28 +131,28 @@
                                ItemHeight="310"/>
                         </ItemsPanelTemplate>
                     </GridView.ItemsPanel>
-                    <!--卡片模板-->
+                    <!--卡片视觉布局遵循用户当前排版，并与收藏页复用同一尺寸与层级结构。-->
                     <GridView.ItemTemplate>
                         <DataTemplate>
-                            <!-- 卡片容器：尺寸固定为 180x302 (可根据封面比例调整) -->
+                            <!--固定边界容器保证封面、标题卡片尺寸一致。-->
                             <Border Width="180" Height="302" Margin="8" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
                                 <Grid>
                                     <Grid.RowDefinitions>
-                                        <!--封面区域自适应-->
+                                        <!--封面区域占据卡片剩余高度。-->
                                         <RowDefinition Height="*"/>
-                                        <!--底部名称栏-->
+                                        <!--名称栏保留固定紧凑高度。-->
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
-                                    <!--封面区域-->
+                                    <!--封面、收藏操作及阅读进度叠放在同一区域。-->
                                     <Grid Grid.Row="0"
                                           HorizontalAlignment="Stretch"
                                           VerticalAlignment="Stretch">
-                                        <!--封面图-->
+                                        <!--封面文件位于应用缓存，不修改原书籍资源。-->
                                         <Border CornerRadius="8,8,0,0">
                                             <Image Source="{Binding CoverPath}"
                                                    Stretch="UniformToFill"/>
                                         </Border>
-                                        <!--右下角收藏按钮 (覆盖在封面之上)-->
+                                        <!--收藏入口使用按钮覆盖在封面右下角。-->
                                         <Grid Width="32"
                                               Height="32"
                                               HorizontalAlignment="Right"
@@ -154,7 +166,7 @@
                                                     CornerRadius="4"
                                                     Background="{ThemeResource AcrylicBackgroundFillColorDefaultBrush}"
                                                     Click="FavoriteButton_Click">
-                                                <!--收藏按钮图标 根据收藏状态在Glyph="&#xE734;"和Glyph="&#xE735;"之间切换，Glyph="&#xE734;"是未收藏状态-->
+                                                <!--图标根据共享 Book.IsFavorite 状态更新。-->
                                                 <FontIcon Glyph="{Binding IsFavorite, Converter={StaticResource FavoriteGlyphConverter}}"
                                                           FontSize="14"/>
                                                 <Button.Resources>
@@ -165,7 +177,7 @@
                                                 </Button.Resources>
                                             </Button>
                                         </Grid>
-                                         <!--封面底部固定阅读进度条 仅在进度不为零时可见-->
+                                        <!--只显示非零阅读进度，百分比由转换器计算。-->
                                         <ProgressBar Maximum="100"
                                                      Height="6"
                                                      VerticalAlignment="Bottom"
@@ -174,16 +186,16 @@
                                                       Visibility="{Binding ReadingProgress, Converter={StaticResource ReadingProgressVisibilityConverter}}"
                                                      Value="{Binding ReadingProgress, Converter={StaticResource ReadingProgressConverter}}"/>
                                     </Grid>
-                                    <!--底部名称栏-->
+                                    <!--书名单行截断，完整标题留给悬浮提示。-->
                                     <StackPanel Grid.Row="1" Height="48" Padding="10,6" Spacing="2">
                                         <TextBlock Text="{Binding Title}"
                                                    FontSize="12"
                                                    FontWeight="SemiBold"
                                                    TextTrimming="CharacterEllipsis"
                                                    MaxLines="1">
-                                            <!--ToolTip 鼠标悬浮显示完整名称，阅读进度（如果有），最后阅读时间（如果有）-->
+                                            <!--提示转换器按当前可用信息组合详细状态。-->
                                             <ToolTipService.ToolTip>
-                                                <ToolTip Content="{Binding Converter={StaticResource BookTooltipConverter}}"/>
+                                                <ToolTip Content="{Binding TooltipBindingSource, Converter={StaticResource BookTooltipConverter}}"/>
                                             </ToolTipService.ToolTip>
                                         </TextBlock>
                                     </StackPanel>

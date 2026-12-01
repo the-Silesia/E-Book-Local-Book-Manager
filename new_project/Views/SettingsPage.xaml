@@ -10,6 +10,7 @@
     mc:Ignorable="d">
 
     <Grid>
+        <!--设置使用卡片分组；数据最终写入本地 JSON 配置。-->
         <StackPanel Orientation="Vertical" Spacing="8" Margin="12" MaxWidth="1000">
             <TextBlock x:Uid="SettingsPage_Header_Title" Style="{StaticResource TitleLargeTextBlockStyle}"/>
             <!--设置卡片 切换浅色/深色/默认主题-->
@@ -28,6 +29,7 @@
                 <ComboBox x:Name="BackdropComboBox"
                           SelectionChanged="BackdropComboBox_SelectionChanged"/>
             </controls:SettingsCard>
+            <!--切换阅读入口使用的窗口宿主模式。-->
             <controls:SettingsCard x:Uid="SettingsPage_ReaderOpenModeCard">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8A5;"/>
@@ -35,6 +37,7 @@
                 <ToggleSwitch x:Name="ReaderOpenModeToggleSwitch"
                               Toggled="ReaderOpenModeToggleSwitch_Toggled"/>
             </controls:SettingsCard>
+            <!--提供查看或清理应用封面缓存的维护入口。-->
             <controls:SettingsCard x:Uid="SettingsPage_CoverCacheCard">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE74D;"/>
