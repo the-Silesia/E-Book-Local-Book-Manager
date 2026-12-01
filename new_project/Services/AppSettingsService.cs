@@ -31,6 +31,9 @@ public sealed class AppSettings
     public AppThemeMode Theme { get; set; } = AppThemeMode.System;
     public AppBackdropMode Backdrop { get; set; } = AppBackdropMode.Mica;
     public ReaderOpenMode ReaderOpenMode { get; set; } = ReaderOpenMode.ReaderWindow;
+    public string TxtFontFamily { get; set; } = "Segoe UI";
+    public double TxtFontSize { get; set; } = 20;
+    public double TxtLineSpacing { get; set; } = 1.5;
 }
 
 public static class AppSettingsService

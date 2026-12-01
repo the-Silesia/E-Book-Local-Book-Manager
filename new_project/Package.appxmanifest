@@ -10,7 +10,7 @@
   <Identity
     Name="Silesia.E-bookLocalBookManager"
     Publisher="CN=2FDF75F4-F9CD-41F0-9693-EBDD1941D4E6"
-    Version="2.1.8.0" />
+    Version="2.3.11.0" />
 
   <mp:PhoneIdentity PhoneProductId="66fb679f-7246-43de-b8ec-0124aac655d8" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 

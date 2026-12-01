@@ -309,6 +309,18 @@
   <data name="ReaderPage_FullScreenToggleButton.AutomationProperties.Name" xml:space="preserve">
     <value>切换全屏</value>
   </data>
+  <data name="ReaderPage_Txt_FullScreen_Label" xml:space="preserve">
+    <value>全屏</value>
+  </data>
+  <data name="ReaderPage_Txt_FontFamily_Label" xml:space="preserve">
+    <value>字体</value>
+  </data>
+  <data name="ReaderPage_Txt_FontSize_Label" xml:space="preserve">
+    <value>字号</value>
+  </data>
+  <data name="ReaderPage_Txt_LineSpacing_Label" xml:space="preserve">
+    <value>行距</value>
+  </data>
   <data name="ReaderPage_PageIndicator" xml:space="preserve">
     <value>第 {0} / {1} 页</value>
   </data>

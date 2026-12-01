@@ -309,6 +309,18 @@
   <data name="ReaderPage_FullScreenToggleButton.AutomationProperties.Name" xml:space="preserve">
     <value>Toggle full screen</value>
   </data>
+  <data name="ReaderPage_Txt_FullScreen_Label" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
+  <data name="ReaderPage_Txt_FontFamily_Label" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="ReaderPage_Txt_FontSize_Label" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="ReaderPage_Txt_LineSpacing_Label" xml:space="preserve">
+    <value>Line spacing</value>
+  </data>
   <data name="ReaderPage_PageIndicator" xml:space="preserve">
     <value>Page {0} of {1}</value>
   </data>

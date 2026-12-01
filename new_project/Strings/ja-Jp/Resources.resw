@@ -1,0 +1,149 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>  
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+                        </xsd:complexType>
+                    </xsd:element>
+                    <xsd:element name="resheader">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" />
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+  <data name="FavoritePage_nullContent_Info_Text.Text" xml:space="preserve"><value>お気に入りたちが、ちょっと寂しがっています。</value></data>
+  <data name="HomePage_nullContent_Info_Button.Content" xml:space="preserve"><value>本のフォルダーを選択</value></data>
+  <data name="HomePage_nullContent_Info_Text.Text" xml:space="preserve"><value>まだ何もありませんか？最初の一冊に居場所を用意しましょう。</value></data>
+  <data name="HomePage_Header.Text" xml:space="preserve"><value>ライブラリ</value></data>
+  <data name="HomePage_ImportButton.Content" xml:space="preserve"><value>本のフォルダーを追加</value></data>
+  <data name="ListPage_Header.Text" xml:space="preserve"><value>ブックリスト</value></data>
+  <data name="ListPage_nullContent_Info_Text.Text" xml:space="preserve"><value>ブックリストはまだありません。本棚が出番を待っています。</value></data>
+  <data name="mainWindowNav_Collection.Content" xml:space="preserve"><value>お気に入り</value></data>
+  <data name="mainWindowNav_Collection.ToolTipService.ToolTip" xml:space="preserve"><value>お気に入り</value></data>
+  <data name="mainWindowNav_Home.Content" xml:space="preserve"><value>ホーム</value></data>
+  <data name="mainWindowNav_Home.ToolTipService.ToolTip" xml:space="preserve"><value>ホーム</value></data>
+  <data name="mainWindowNav_List.Content" xml:space="preserve"><value>リスト</value></data>
+  <data name="mainWindowNav_List.ToolTipService.ToolTip" xml:space="preserve"><value>リスト</value></data>
+  <data name="mainWindowSearchingBox.PlaceholderText" xml:space="preserve"><value>このページの本を検索</value></data>
+  <data name="mainWindowTitleBar.Title" xml:space="preserve"><value>E-Book</value></data>
+  <data name="HomePage_AppBarButton_Sort.Label" xml:space="preserve"><value>並べ替え</value></data>
+  <data name="HomePage_AppBarButton_Bookmarks.Label" xml:space="preserve"><value>絞り込み</value></data>
+  <data name="HomePage_AppBarButton_Refresh.Label" xml:space="preserve"><value>更新</value></data>
+  <data name="HomePage_AppBarButton_Add.Label" xml:space="preserve"><value>追加</value></data>
+  <data name="HomePage_AppBarButton_Sort_SortByLastReadTime.Text" xml:space="preserve"><value>最終閲覧日時で並べ替え</value></data>
+  <data name="HomePage_AppBarButton_Sort_SortByTime_LASTtoEARLY.Text" xml:space="preserve"><value>追加日の新しい順</value></data>
+  <data name="HomePage_AppBarButton_Sort_SortByTime_EARLYtoLAST.Text" xml:space="preserve"><value>追加日の古い順</value></data>
+  <data name="HomePage_AppBarButton_Sort_SortByName_AtoZ.Text" xml:space="preserve"><value>名前順（A–Z）</value></data>
+  <data name="HomePage_AppBarButton_Sort_SortByName_ZtoA.Text" xml:space="preserve"><value>名前順（Z–A）</value></data>
+  <data name="HomePage_ContentDialog_ScanResult_Title" xml:space="preserve"><value>スキャン結果</value></data>
+  <data name="HomePage_ContentDialog_ScanResult_Content" xml:space="preserve"><value>このフォルダーに {0} 件見つかりました。</value></data>
+  <data name="HomePage_ContentDialog_ScanResult_PrimaryButtonText" xml:space="preserve"><value>追加</value></data>
+  <data name="HomePage_ContentDialog_ScanResult_CloseButtonText" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="HomePage_ContentDialog_ScanProgress_Title" xml:space="preserve"><value>スキャン中…本も点呼には出てもらいましょう。</value></data>
+  <data name="HomePage_ContentDialog_ImportError_Title" xml:space="preserve"><value>インポートに失敗しました</value></data>
+  <data name="HomePage_ContentDialog_ImportError_CloseButtonText" xml:space="preserve"><value>OK</value></data>
+  <data name="HomePage_BookListFilter_All_Text" xml:space="preserve"><value>すべてのブックリスト</value></data>
+  <data name="mainWindow_Title" xml:space="preserve"><value>E-Book</value></data>
+  <data name="ReaderPage_ContentDialog_ReadError_Title" xml:space="preserve"><value>本を開けませんでした</value></data>
+  <data name="ReaderPage_ContentDialog_ReadError_CloseButtonText" xml:space="preserve"><value>OK</value></data>
+  <data name="ReaderPage_Error_InvalidBookParameter" xml:space="preserve"><value>開く本を特定できませんでした。</value></data>
+  <data name="ReaderPage_Error_BookNotFound" xml:space="preserve"><value>この本はライブラリから行方不明です。</value></data>
+  <data name="ReaderPage_Error_OpenBook" xml:space="preserve"><value>本を開けませんでした: {0}</value></data>
+  <data name="ReaderPage_Error_RestoreBookFile" xml:space="preserve"><value>FutureAccessList から本のファイルを復元できませんでした。本を再インポートするか、もう一度場所を指定してください。</value></data>
+  <data name="BooksViewModel_Error_SaveFolderAccess" xml:space="preserve"><value>選択したフォルダーへのアクセスを保存できませんでした。</value></data>
+  <data name="BooksViewModel_Error_NoBooksFound" xml:space="preserve"><value>選択したフォルダーに認識できる本が見つかりませんでした。{0}{1}</value></data>
+  <data name="BookScanner_Error_DuplicateArchivePath" xml:space="preserve"><value>アーカイブに重複するパス、または大文字と小文字だけが異なるパスがあります。</value></data>
+  <data name="BookScanner_Error_InvalidArchivePath" xml:space="preserve"><value>アーカイブに無効なパスがあります。</value></data>
+  <data name="ListPage_ContextMenu_Refresh.Text" xml:space="preserve"><value>更新</value></data>
+  <data name="ListPage_ContextMenu_Rename.Text" xml:space="preserve"><value>名前を変更</value></data>
+  <data name="ListPage_ContextMenu_Delete.Text" xml:space="preserve"><value>削除</value></data>
+  <data name="ListPage_ContentDialog_Import_Title" xml:space="preserve"><value>スキャン結果</value></data>
+  <data name="ListPage_ContentDialog_Import_Content" xml:space="preserve"><value>このフォルダーに {0} 件見つかりました。</value></data>
+  <data name="ListPage_ContentDialog_Import_PrimaryButtonText" xml:space="preserve"><value>追加</value></data>
+  <data name="ListPage_ContentDialog_Import_CloseButtonText" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="ListPage_ContentDialog_Rename_Title" xml:space="preserve"><value>ブックリストの名前を変更</value></data>
+  <data name="ListPage_ContentDialog_Rename_PrimaryButtonText" xml:space="preserve"><value>保存</value></data>
+  <data name="ListPage_ContentDialog_Rename_CloseButtonText" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="ListPage_ContentDialog_Delete_Title" xml:space="preserve"><value>ブックリストを削除</value></data>
+  <data name="ListPage_ContentDialog_Delete_Content" xml:space="preserve"><value>「{0}」を削除しますか？本のファイルはそのまま残ります。</value></data>
+  <data name="ListPage_ContentDialog_Delete_PrimaryButtonText" xml:space="preserve"><value>削除</value></data>
+  <data name="ListPage_ContentDialog_Delete_CloseButtonText" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="ListPage_ContentDialog_Error_Title" xml:space="preserve"><value>問題が発生しました</value></data>
+  <data name="ListPage_ContentDialog_Error_CloseButtonText" xml:space="preserve"><value>OK</value></data>
+  <data name="BooksViewModel_Error_EmptyBookListName" xml:space="preserve"><value>ブックリストには名前が必要です。</value></data>
+  <data name="ListPage_AddButton.ToolTipService.ToolTip" xml:space="preserve"><value>追加</value></data>
+  <data name="Reader_PreviousPageButton.AutomationProperties.Name" xml:space="preserve"><value>前のページ</value></data>
+  <data name="Reader_NextPageButton.AutomationProperties.Name" xml:space="preserve"><value>次のページ</value></data>
+  <data name="ReaderPage_FullScreenToggleButton.AutomationProperties.Name" xml:space="preserve"><value>全画面表示を切り替え</value></data>
+  <data name="ReaderPage_Txt_FullScreen_Label" xml:space="preserve"><value>全画面表示</value></data>
+  <data name="ReaderPage_Txt_FontFamily_Label" xml:space="preserve"><value>フォント</value></data>
+  <data name="ReaderPage_Txt_FontSize_Label" xml:space="preserve"><value>サイズ</value></data>
+  <data name="ReaderPage_Txt_LineSpacing_Label" xml:space="preserve"><value>行間</value></data>
+  <data name="ReaderPage_PageIndicator" xml:space="preserve"><value>{1} ページ中 {0} ページ</value></data>
+  <data name="ReaderPage_PageCount" xml:space="preserve"><value>全 {0} ページ</value></data>
+  <data name="ReaderPage_Error_UnsupportedFormat" xml:space="preserve"><value>この形式はまだ閲覧に対応していません。</value></data>
+  <data name="ReaderPage_Error_NoImages" xml:space="preserve"><value>閲覧できる画像が見つかりませんでした。</value></data>
+  <data name="ReaderPage_Error_NoPages" xml:space="preserve"><value>閲覧できるページがありません。</value></data>
+  <data name="ReaderPage_Error_ImageNotFound" xml:space="preserve"><value>現在の画像ページが見つかりませんでした。</value></data>
+  <data name="mainWindowTitleBar.Subtitle" xml:space="preserve"><value>ローカル本管理</value></data>
+  <data name="HomePage_BookToolTip_ReadingProgress" xml:space="preserve"><value>読書の進捗: {0}</value></data>
+  <data name="HomePage_BookToolTip_LastOpened" xml:space="preserve"><value>最終閲覧日: {0}</value></data>
+  <data name="HomePage_BookToolTip_DateFormat" xml:space="preserve"><value>yyyy/M/d</value></data>
+  <data name="HomePage_BookToolTip_LastOpenedHours" xml:space="preserve"><value>最終閲覧: {0} 時間前</value></data>
+  <data name="HomePage_BookToolTip_LastOpenedMinutes" xml:space="preserve"><value>最終閲覧: {0} 分前</value></data>
+  <data name="HomePage_BookToolTip_LastOpenedWithinMinute" xml:space="preserve"><value>最終閲覧: 1分以内</value></data>
+  <data name="SettingsPage_Header_Title.Text" xml:space="preserve"><value>設定</value></data>
+  <data name="SettingsPage_ThemeCard.Header" xml:space="preserve"><value>テーマ</value></data>
+  <data name="SettingsPage_ThemeCard.Description" xml:space="preserve"><value>ライト、ダーク、またはシステム設定に合わせる</value></data>
+  <data name="SettingsPage_BackgroundCard.Header" xml:space="preserve"><value>背景</value></data>
+  <data name="SettingsPage_BackgroundCard.Description" xml:space="preserve"><value>Mica、Mica Alt、Acrylic、Acrylic Thin</value></data>
+  <data name="SettingsPage_ReaderOpenModeCard.Header" xml:space="preserve"><value>読書ウィンドウ</value></data>
+  <data name="SettingsPage_ReaderOpenModeCard.Description" xml:space="preserve"><value>有効にすると、本を別ウィンドウで開きます</value></data>
+  <data name="SettingsPage_CoverCacheCard.Header" xml:space="preserve"><value>表紙キャッシュ</value></data>
+  <data name="SettingsPage_CoverCacheCard.Description" xml:space="preserve"><value>アプリが作成した表紙を管理します</value></data>
+  <data name="SettingsPage_OpenCacheFolderButton.Content" xml:space="preserve"><value>キャッシュ フォルダーを開く</value></data>
+  <data name="SettingsPage_ClearCoverCacheButton.Content" xml:space="preserve"><value>表紙キャッシュを削除</value></data>
+  <data name="SettingsPage_ThemeOption_System" xml:space="preserve"><value>システム設定を使用</value></data>
+  <data name="SettingsPage_ThemeOption_Light" xml:space="preserve"><value>ライト</value></data>
+  <data name="SettingsPage_ThemeOption_Dark" xml:space="preserve"><value>ダーク</value></data>
+  <data name="SettingsPage_BackdropOption_Mica" xml:space="preserve"><value>Mica</value></data>
+  <data name="SettingsPage_BackdropOption_MicaAlt" xml:space="preserve"><value>Mica Alt</value></data>
+  <data name="SettingsPage_BackdropOption_Acrylic" xml:space="preserve"><value>Acrylic</value></data>
+  <data name="SettingsPage_BackdropOption_AcrylicThin" xml:space="preserve"><value>Acrylic Thin</value></data>
+  <data name="SettingsPage_ReaderOpenModeOption_ReaderWindow" xml:space="preserve"><value>別ウィンドウ</value></data>
+  <data name="SettingsPage_ReaderOpenModeOption_MainWindow" xml:space="preserve"><value>メイン ウィンドウ</value></data>
+  <data name="SettingsPage_ClearCoverCacheDialog_Title" xml:space="preserve"><value>表紙キャッシュを削除</value></data>
+  <data name="SettingsPage_ClearCoverCacheDialog_Content" xml:space="preserve"><value>アプリが作成した表紙キャッシュをすべて削除しますか？本のファイルとデータベースには影響しません。</value></data>
+  <data name="SettingsPage_ClearCoverCacheDialog_PrimaryButtonText" xml:space="preserve"><value>削除</value></data>
+  <data name="SettingsPage_ClearCoverCacheDialog_CloseButtonText" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="SettingsPage_ClearCoverCacheErrorDialog_Title" xml:space="preserve"><value>キャッシュを削除できませんでした</value></data>
+  <data name="SettingsPage_ClearCoverCacheErrorDialog_CloseButtonText" xml:space="preserve"><value>OK</value></data>
+</root>

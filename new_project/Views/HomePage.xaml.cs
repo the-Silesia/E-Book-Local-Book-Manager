@@ -33,10 +33,9 @@ namespace new_project.Views
         //初始化页面绑定，并将首页网格绑定到专用投影 ViewModel。
         public HomePage()
         {
+            HomeViewModel = new HomePageViewModel(ViewModel);
             InitializeComponent();
             DataContext = ViewModel;
-            HomeViewModel = new HomePageViewModel(ViewModel);
-            BookGridView.DataContext = HomeViewModel;
         }
 
         //主窗口搜索框通过此契约更新首页查询。

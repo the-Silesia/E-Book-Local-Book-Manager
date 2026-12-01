@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>new_project</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -20,6 +20,20 @@
     <None Remove="Views\ReaderWindow.xaml" />
     <None Remove="Views\SettingsPage.xaml" />
     <None Remove="Views\ReaderPage.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Public\Static\*.png" />
+    <Content Include="Assets\icon.ico" />
+    <Content Include="Assets\icon-dark.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Assets\BadgeLogo.scale-100.png" />
+    <Content Remove="Assets\BadgeLogo.scale-125.png" />
+    <Content Remove="Assets\BadgeLogo.scale-150.png" />
+    <Content Remove="Assets\BadgeLogo.scale-200.png" />
+    <Content Remove="Assets\BadgeLogo.scale-400.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -81,6 +95,9 @@
     <Page Update="Views\ReaderPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Public\Static\" />
   </ItemGroup>
 
   <!--

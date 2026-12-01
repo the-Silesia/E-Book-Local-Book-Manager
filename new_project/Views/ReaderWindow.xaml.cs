@@ -25,13 +25,14 @@ public sealed partial class ReaderWindow : Window, IReaderHost
     {
         InitializeComponent();
         App.ThemeService.Initialize(this);
+        WindowRootGrid.ActualThemeChanged += WindowRootGrid_ActualThemeChanged;
         //启用扩展标题栏，让自定义标题栏承担窗口拖动区域。
         this.ExtendsContentIntoTitleBar = true;
         this.SetTitleBar(ReaderWindow_TitleBar);
         SetTheme(AppSettingsService.Current.Theme);
         ApplyBackdrop(AppSettingsService.Current.Backdrop);
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1525, 1000));
-        AppWindow.SetIcon("Assets/icon.ico");
+        UpdateWindowIcon();
         //为窗口设置合理最小尺寸并创建返回用的窗口化 presenter。
         _windowedPresenter = OverlappedPresenter.Create();
         _windowedPresenter.PreferredMinimumWidth = 925;
@@ -55,7 +56,21 @@ public sealed partial class ReaderWindow : Window, IReaderHost
             AppThemeMode.Dark => ElementTheme.Dark,
             _ => ElementTheme.Default
         });
+        UpdateWindowIcon();
     }
+
+    private void WindowRootGrid_ActualThemeChanged(FrameworkElement sender, object args) =>
+        UpdateWindowIcon();
+
+    private void UpdateWindowIcon()
+    {
+        var theme = WindowRootGrid.ActualTheme;
+        readerWindowIconSource.ImageSource = WindowIconService.GetIconImage(theme);
+        AppWindow.SetIcon(WindowIconService.GetIconPath(theme));
+    }
+
+    private void WindowRootGrid_Unloaded(object sender, RoutedEventArgs e) =>
+        WindowRootGrid.ActualThemeChanged -= WindowRootGrid_ActualThemeChanged;
 
     //将应用背景材质应用到当前阅读窗口。
     public void ApplyBackdrop(AppBackdropMode backdrop)

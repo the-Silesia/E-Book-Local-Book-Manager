@@ -1,0 +1,149 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>  
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+                        </xsd:complexType>
+                    </xsd:element>
+                    <xsd:element name="resheader">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" />
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+  <data name="FavoritePage_nullContent_Info_Text.Text" xml:space="preserve"><value>收藏的書籍有點寂寞，快來陪陪它們吧。</value></data>
+  <data name="HomePage_nullContent_Info_Button.Content" xml:space="preserve"><value>選擇書籍資料夾</value></data>
+  <data name="HomePage_nullContent_Info_Text.Text" xml:space="preserve"><value>這裡還空空的？讓第一本書有個家吧。</value></data>
+  <data name="HomePage_Header.Text" xml:space="preserve"><value>書庫</value></data>
+  <data name="HomePage_ImportButton.Content" xml:space="preserve"><value>新增書籍資料夾</value></data>
+  <data name="ListPage_Header.Text" xml:space="preserve"><value>書單</value></data>
+  <data name="ListPage_nullContent_Info_Text.Text" xml:space="preserve"><value>還沒有書單，書架正等著大展身手。</value></data>
+  <data name="mainWindowNav_Collection.Content" xml:space="preserve"><value>收藏</value></data>
+  <data name="mainWindowNav_Collection.ToolTipService.ToolTip" xml:space="preserve"><value>收藏</value></data>
+  <data name="mainWindowNav_Home.Content" xml:space="preserve"><value>首頁</value></data>
+  <data name="mainWindowNav_Home.ToolTipService.ToolTip" xml:space="preserve"><value>首頁</value></data>
+  <data name="mainWindowNav_List.Content" xml:space="preserve"><value>書單</value></data>
+  <data name="mainWindowNav_List.ToolTipService.ToolTip" xml:space="preserve"><value>書單</value></data>
+  <data name="mainWindowSearchingBox.PlaceholderText" xml:space="preserve"><value>搜尋此頁面的書籍</value></data>
+  <data name="mainWindowTitleBar.Title" xml:space="preserve"><value>E-Book</value></data>
+  <data name="HomePage_AppBarButton_Sort.Label" xml:space="preserve"><value>排序</value></data>
+  <data name="HomePage_AppBarButton_Bookmarks.Label" xml:space="preserve"><value>篩選</value></data>
+  <data name="HomePage_AppBarButton_Refresh.Label" xml:space="preserve"><value>重新整理</value></data>
+  <data name="HomePage_AppBarButton_Add.Label" xml:space="preserve"><value>新增</value></data>
+  <data name="HomePage_AppBarButton_Sort_SortByLastReadTime.Text" xml:space="preserve"><value>依最後閱讀時間排序</value></data>
+  <data name="HomePage_AppBarButton_Sort_SortByTime_LASTtoEARLY.Text" xml:space="preserve"><value>依新增時間排序，最新優先</value></data>
+  <data name="HomePage_AppBarButton_Sort_SortByTime_EARLYtoLAST.Text" xml:space="preserve"><value>依新增時間排序，最舊優先</value></data>
+  <data name="HomePage_AppBarButton_Sort_SortByName_AtoZ.Text" xml:space="preserve"><value>依名稱排序，A–Z</value></data>
+  <data name="HomePage_AppBarButton_Sort_SortByName_ZtoA.Text" xml:space="preserve"><value>依名稱排序，Z–A</value></data>
+  <data name="HomePage_ContentDialog_ScanResult_Title" xml:space="preserve"><value>掃描結果</value></data>
+  <data name="HomePage_ContentDialog_ScanResult_Content" xml:space="preserve"><value>在此資料夾找到 {0} 個項目。</value></data>
+  <data name="HomePage_ContentDialog_ScanResult_PrimaryButtonText" xml:space="preserve"><value>新增項目</value></data>
+  <data name="HomePage_ContentDialog_ScanResult_CloseButtonText" xml:space="preserve"><value>取消</value></data>
+  <data name="HomePage_ContentDialog_ScanProgress_Title" xml:space="preserve"><value>正在掃描……連書本也要點名呢。</value></data>
+  <data name="HomePage_ContentDialog_ImportError_Title" xml:space="preserve"><value>匯入失敗</value></data>
+  <data name="HomePage_ContentDialog_ImportError_CloseButtonText" xml:space="preserve"><value>確定</value></data>
+  <data name="HomePage_BookListFilter_All_Text" xml:space="preserve"><value>所有書單</value></data>
+  <data name="mainWindow_Title" xml:space="preserve"><value>E-Book</value></data>
+  <data name="ReaderPage_ContentDialog_ReadError_Title" xml:space="preserve"><value>無法開啟書籍</value></data>
+  <data name="ReaderPage_ContentDialog_ReadError_CloseButtonText" xml:space="preserve"><value>確定</value></data>
+  <data name="ReaderPage_Error_InvalidBookParameter" xml:space="preserve"><value>無法判斷要開啟哪本書。</value></data>
+  <data name="ReaderPage_Error_BookNotFound" xml:space="preserve"><value>這本書已從書庫中離開了。</value></data>
+  <data name="ReaderPage_Error_OpenBook" xml:space="preserve"><value>無法開啟書籍：{0}</value></data>
+  <data name="ReaderPage_Error_RestoreBookFile" xml:space="preserve"><value>無法透過 FutureAccessList 還原書籍檔案。請重新匯入或重新定位書籍。</value></data>
+  <data name="BooksViewModel_Error_SaveFolderAccess" xml:space="preserve"><value>無法儲存所選資料夾的存取權限。</value></data>
+  <data name="BooksViewModel_Error_NoBooksFound" xml:space="preserve"><value>所選資料夾中找不到可辨識的書籍檔案。{0}{1}</value></data>
+  <data name="BookScanner_Error_DuplicateArchivePath" xml:space="preserve"><value>封存檔包含重複或僅大小寫不同的路徑。</value></data>
+  <data name="BookScanner_Error_InvalidArchivePath" xml:space="preserve"><value>封存檔包含無效路徑。</value></data>
+  <data name="ListPage_ContextMenu_Refresh.Text" xml:space="preserve"><value>重新整理</value></data>
+  <data name="ListPage_ContextMenu_Rename.Text" xml:space="preserve"><value>重新命名</value></data>
+  <data name="ListPage_ContextMenu_Delete.Text" xml:space="preserve"><value>刪除</value></data>
+  <data name="ListPage_ContentDialog_Import_Title" xml:space="preserve"><value>掃描結果</value></data>
+  <data name="ListPage_ContentDialog_Import_Content" xml:space="preserve"><value>在此資料夾找到 {0} 個項目。</value></data>
+  <data name="ListPage_ContentDialog_Import_PrimaryButtonText" xml:space="preserve"><value>新增項目</value></data>
+  <data name="ListPage_ContentDialog_Import_CloseButtonText" xml:space="preserve"><value>取消</value></data>
+  <data name="ListPage_ContentDialog_Rename_Title" xml:space="preserve"><value>重新命名書單</value></data>
+  <data name="ListPage_ContentDialog_Rename_PrimaryButtonText" xml:space="preserve"><value>儲存</value></data>
+  <data name="ListPage_ContentDialog_Rename_CloseButtonText" xml:space="preserve"><value>取消</value></data>
+  <data name="ListPage_ContentDialog_Delete_Title" xml:space="preserve"><value>刪除書單</value></data>
+  <data name="ListPage_ContentDialog_Delete_Content" xml:space="preserve"><value>要刪除「{0}」嗎？書籍檔案本身會安然無恙。</value></data>
+  <data name="ListPage_ContentDialog_Delete_PrimaryButtonText" xml:space="preserve"><value>刪除</value></data>
+  <data name="ListPage_ContentDialog_Delete_CloseButtonText" xml:space="preserve"><value>取消</value></data>
+  <data name="ListPage_ContentDialog_Error_Title" xml:space="preserve"><value>發生錯誤</value></data>
+  <data name="ListPage_ContentDialog_Error_CloseButtonText" xml:space="preserve"><value>確定</value></data>
+  <data name="BooksViewModel_Error_EmptyBookListName" xml:space="preserve"><value>書單需要有個名稱。</value></data>
+  <data name="ListPage_AddButton.ToolTipService.ToolTip" xml:space="preserve"><value>新增</value></data>
+  <data name="Reader_PreviousPageButton.AutomationProperties.Name" xml:space="preserve"><value>上一頁</value></data>
+  <data name="Reader_NextPageButton.AutomationProperties.Name" xml:space="preserve"><value>下一頁</value></data>
+  <data name="ReaderPage_FullScreenToggleButton.AutomationProperties.Name" xml:space="preserve"><value>切換全螢幕</value></data>
+  <data name="ReaderPage_Txt_FullScreen_Label" xml:space="preserve"><value>全螢幕</value></data>
+  <data name="ReaderPage_Txt_FontFamily_Label" xml:space="preserve"><value>字型</value></data>
+  <data name="ReaderPage_Txt_FontSize_Label" xml:space="preserve"><value>字級</value></data>
+  <data name="ReaderPage_Txt_LineSpacing_Label" xml:space="preserve"><value>行距</value></data>
+  <data name="ReaderPage_PageIndicator" xml:space="preserve"><value>第 {0} 頁，共 {1} 頁</value></data>
+  <data name="ReaderPage_PageCount" xml:space="preserve"><value>共 {0} 頁</value></data>
+  <data name="ReaderPage_Error_UnsupportedFormat" xml:space="preserve"><value>目前尚不支援閱讀此格式。</value></data>
+  <data name="ReaderPage_Error_NoImages" xml:space="preserve"><value>找不到可閱讀的圖片。</value></data>
+  <data name="ReaderPage_Error_NoPages" xml:space="preserve"><value>文件中沒有可閱讀的頁面。</value></data>
+  <data name="ReaderPage_Error_ImageNotFound" xml:space="preserve"><value>找不到目前的圖片頁面。</value></data>
+  <data name="mainWindowTitleBar.Subtitle" xml:space="preserve"><value>本機書籍管理器</value></data>
+  <data name="HomePage_BookToolTip_ReadingProgress" xml:space="preserve"><value>閱讀進度：{0}</value></data>
+  <data name="HomePage_BookToolTip_LastOpened" xml:space="preserve"><value>上次開啟：{0}</value></data>
+  <data name="HomePage_BookToolTip_DateFormat" xml:space="preserve"><value>yyyy/M/d</value></data>
+  <data name="HomePage_BookToolTip_LastOpenedHours" xml:space="preserve"><value>上次開啟：{0} 小時前</value></data>
+  <data name="HomePage_BookToolTip_LastOpenedMinutes" xml:space="preserve"><value>上次開啟：{0} 分鐘前</value></data>
+  <data name="HomePage_BookToolTip_LastOpenedWithinMinute" xml:space="preserve"><value>上次開啟：不到一分鐘前</value></data>
+  <data name="SettingsPage_Header_Title.Text" xml:space="preserve"><value>設定</value></data>
+  <data name="SettingsPage_ThemeCard.Header" xml:space="preserve"><value>主題</value></data>
+  <data name="SettingsPage_ThemeCard.Description" xml:space="preserve"><value>淺色、深色，或交給系統決定</value></data>
+  <data name="SettingsPage_BackgroundCard.Header" xml:space="preserve"><value>背景</value></data>
+  <data name="SettingsPage_BackgroundCard.Description" xml:space="preserve"><value>Mica、Mica Alt、Acrylic 或 Acrylic Thin</value></data>
+  <data name="SettingsPage_ReaderOpenModeCard.Header" xml:space="preserve"><value>閱讀視窗</value></data>
+  <data name="SettingsPage_ReaderOpenModeCard.Description" xml:space="preserve"><value>啟用後會在獨立視窗中開啟書籍</value></data>
+  <data name="SettingsPage_CoverCacheCard.Header" xml:space="preserve"><value>封面快取</value></data>
+  <data name="SettingsPage_CoverCacheCard.Description" xml:space="preserve"><value>管理應用程式產生的封面</value></data>
+  <data name="SettingsPage_OpenCacheFolderButton.Content" xml:space="preserve"><value>開啟快取資料夾</value></data>
+  <data name="SettingsPage_ClearCoverCacheButton.Content" xml:space="preserve"><value>清除封面快取</value></data>
+  <data name="SettingsPage_ThemeOption_System" xml:space="preserve"><value>使用系統設定</value></data>
+  <data name="SettingsPage_ThemeOption_Light" xml:space="preserve"><value>淺色</value></data>
+  <data name="SettingsPage_ThemeOption_Dark" xml:space="preserve"><value>深色</value></data>
+  <data name="SettingsPage_BackdropOption_Mica" xml:space="preserve"><value>Mica</value></data>
+  <data name="SettingsPage_BackdropOption_MicaAlt" xml:space="preserve"><value>Mica Alt</value></data>
+  <data name="SettingsPage_BackdropOption_Acrylic" xml:space="preserve"><value>Acrylic</value></data>
+  <data name="SettingsPage_BackdropOption_AcrylicThin" xml:space="preserve"><value>Acrylic Thin</value></data>
+  <data name="SettingsPage_ReaderOpenModeOption_ReaderWindow" xml:space="preserve"><value>獨立視窗</value></data>
+  <data name="SettingsPage_ReaderOpenModeOption_MainWindow" xml:space="preserve"><value>主視窗</value></data>
+  <data name="SettingsPage_ClearCoverCacheDialog_Title" xml:space="preserve"><value>清除封面快取</value></data>
+  <data name="SettingsPage_ClearCoverCacheDialog_Content" xml:space="preserve"><value>要刪除應用程式產生的所有封面快取嗎？書籍檔案和資料庫都不會受到影響。</value></data>
+  <data name="SettingsPage_ClearCoverCacheDialog_PrimaryButtonText" xml:space="preserve"><value>清除</value></data>
+  <data name="SettingsPage_ClearCoverCacheDialog_CloseButtonText" xml:space="preserve"><value>取消</value></data>
+  <data name="SettingsPage_ClearCoverCacheErrorDialog_Title" xml:space="preserve"><value>無法清除快取</value></data>
+  <data name="SettingsPage_ClearCoverCacheErrorDialog_CloseButtonText" xml:space="preserve"><value>確定</value></data>
+</root>

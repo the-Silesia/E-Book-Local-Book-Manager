@@ -1,0 +1,149 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>  
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+                        </xsd:complexType>
+                    </xsd:element>
+                    <xsd:element name="resheader">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" />
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+  <data name="FavoritePage_nullContent_Info_Text.Text" xml:space="preserve"><value>Vos favoris se sentent un peu seuls.</value></data>
+  <data name="HomePage_nullContent_Info_Button.Content" xml:space="preserve"><value>Choisir un dossier de livres</value></data>
+  <data name="HomePage_nullContent_Info_Text.Text" xml:space="preserve"><value>Rien ici ? Offrez un foyer à votre premier livre.</value></data>
+  <data name="HomePage_Header.Text" xml:space="preserve"><value>Bibliothèque</value></data>
+  <data name="HomePage_ImportButton.Content" xml:space="preserve"><value>Ajouter un dossier de livres</value></data>
+  <data name="ListPage_Header.Text" xml:space="preserve"><value>Listes de livres</value></data>
+  <data name="ListPage_nullContent_Info_Text.Text" xml:space="preserve"><value>Aucune liste pour le moment. Les étagères attendent leur heure de gloire.</value></data>
+  <data name="mainWindowNav_Collection.Content" xml:space="preserve"><value>Favoris</value></data>
+  <data name="mainWindowNav_Collection.ToolTipService.ToolTip" xml:space="preserve"><value>Favoris</value></data>
+  <data name="mainWindowNav_Home.Content" xml:space="preserve"><value>Accueil</value></data>
+  <data name="mainWindowNav_Home.ToolTipService.ToolTip" xml:space="preserve"><value>Accueil</value></data>
+  <data name="mainWindowNav_List.Content" xml:space="preserve"><value>Listes</value></data>
+  <data name="mainWindowNav_List.ToolTipService.ToolTip" xml:space="preserve"><value>Listes</value></data>
+  <data name="mainWindowSearchingBox.PlaceholderText" xml:space="preserve"><value>Rechercher des livres sur cette page</value></data>
+  <data name="mainWindowTitleBar.Title" xml:space="preserve"><value>E-Book</value></data>
+  <data name="HomePage_AppBarButton_Sort.Label" xml:space="preserve"><value>Trier</value></data>
+  <data name="HomePage_AppBarButton_Bookmarks.Label" xml:space="preserve"><value>Filtrer</value></data>
+  <data name="HomePage_AppBarButton_Refresh.Label" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="HomePage_AppBarButton_Add.Label" xml:space="preserve"><value>Ajouter</value></data>
+  <data name="HomePage_AppBarButton_Sort_SortByLastReadTime.Text" xml:space="preserve"><value>Trier par dernière lecture</value></data>
+  <data name="HomePage_AppBarButton_Sort_SortByTime_LASTtoEARLY.Text" xml:space="preserve"><value>Trier par date d’ajout, du plus récent au plus ancien</value></data>
+  <data name="HomePage_AppBarButton_Sort_SortByTime_EARLYtoLAST.Text" xml:space="preserve"><value>Trier par date d’ajout, du plus ancien au plus récent</value></data>
+  <data name="HomePage_AppBarButton_Sort_SortByName_AtoZ.Text" xml:space="preserve"><value>Trier par nom, A–Z</value></data>
+  <data name="HomePage_AppBarButton_Sort_SortByName_ZtoA.Text" xml:space="preserve"><value>Trier par nom, Z–A</value></data>
+  <data name="HomePage_ContentDialog_ScanResult_Title" xml:space="preserve"><value>Résultats de l’analyse</value></data>
+  <data name="HomePage_ContentDialog_ScanResult_Content" xml:space="preserve"><value>{0} élément(s) trouvé(s) dans ce dossier.</value></data>
+  <data name="HomePage_ContentDialog_ScanResult_PrimaryButtonText" xml:space="preserve"><value>Les ajouter</value></data>
+  <data name="HomePage_ContentDialog_ScanResult_CloseButtonText" xml:space="preserve"><value>Annuler</value></data>
+  <data name="HomePage_ContentDialog_ScanProgress_Title" xml:space="preserve"><value>Analyse en cours… même les livres doivent répondre à l’appel.</value></data>
+  <data name="HomePage_ContentDialog_ImportError_Title" xml:space="preserve"><value>Échec de l’importation</value></data>
+  <data name="HomePage_ContentDialog_ImportError_CloseButtonText" xml:space="preserve"><value>OK</value></data>
+  <data name="HomePage_BookListFilter_All_Text" xml:space="preserve"><value>Toutes les listes de livres</value></data>
+  <data name="mainWindow_Title" xml:space="preserve"><value>E-Book</value></data>
+  <data name="ReaderPage_ContentDialog_ReadError_Title" xml:space="preserve"><value>Impossible d’ouvrir le livre</value></data>
+  <data name="ReaderPage_ContentDialog_ReadError_CloseButtonText" xml:space="preserve"><value>OK</value></data>
+  <data name="ReaderPage_Error_InvalidBookParameter" xml:space="preserve"><value>Impossible de déterminer quel livre ouvrir.</value></data>
+  <data name="ReaderPage_Error_BookNotFound" xml:space="preserve"><value>Ce livre a disparu de la bibliothèque.</value></data>
+  <data name="ReaderPage_Error_OpenBook" xml:space="preserve"><value>Impossible d’ouvrir le livre : {0}</value></data>
+  <data name="ReaderPage_Error_RestoreBookFile" xml:space="preserve"><value>Impossible de restaurer le fichier via FutureAccessList. Veuillez réimporter le livre ou le localiser à nouveau.</value></data>
+  <data name="BooksViewModel_Error_SaveFolderAccess" xml:space="preserve"><value>Impossible d’enregistrer l’accès au dossier sélectionné.</value></data>
+  <data name="BooksViewModel_Error_NoBooksFound" xml:space="preserve"><value>Aucun fichier de livre reconnu dans le dossier sélectionné. {0}{1}</value></data>
+  <data name="BookScanner_Error_DuplicateArchivePath" xml:space="preserve"><value>L’archive contient des chemins en double ou qui ne diffèrent que par la casse.</value></data>
+  <data name="BookScanner_Error_InvalidArchivePath" xml:space="preserve"><value>L’archive contient un chemin non valide.</value></data>
+  <data name="ListPage_ContextMenu_Refresh.Text" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="ListPage_ContextMenu_Rename.Text" xml:space="preserve"><value>Renommer</value></data>
+  <data name="ListPage_ContextMenu_Delete.Text" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="ListPage_ContentDialog_Import_Title" xml:space="preserve"><value>Résultats de l’analyse</value></data>
+  <data name="ListPage_ContentDialog_Import_Content" xml:space="preserve"><value>{0} élément(s) trouvé(s) dans ce dossier.</value></data>
+  <data name="ListPage_ContentDialog_Import_PrimaryButtonText" xml:space="preserve"><value>Les ajouter</value></data>
+  <data name="ListPage_ContentDialog_Import_CloseButtonText" xml:space="preserve"><value>Annuler</value></data>
+  <data name="ListPage_ContentDialog_Rename_Title" xml:space="preserve"><value>Renommer la liste</value></data>
+  <data name="ListPage_ContentDialog_Rename_PrimaryButtonText" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="ListPage_ContentDialog_Rename_CloseButtonText" xml:space="preserve"><value>Annuler</value></data>
+  <data name="ListPage_ContentDialog_Delete_Title" xml:space="preserve"><value>Supprimer la liste</value></data>
+  <data name="ListPage_ContentDialog_Delete_Content" xml:space="preserve"><value>Supprimer « {0} » ? Les fichiers, eux, resteront bien à l’abri.</value></data>
+  <data name="ListPage_ContentDialog_Delete_PrimaryButtonText" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="ListPage_ContentDialog_Delete_CloseButtonText" xml:space="preserve"><value>Annuler</value></data>
+  <data name="ListPage_ContentDialog_Error_Title" xml:space="preserve"><value>Une erreur s’est produite</value></data>
+  <data name="ListPage_ContentDialog_Error_CloseButtonText" xml:space="preserve"><value>OK</value></data>
+  <data name="BooksViewModel_Error_EmptyBookListName" xml:space="preserve"><value>Une liste de livres a besoin d’un nom.</value></data>
+  <data name="ListPage_AddButton.ToolTipService.ToolTip" xml:space="preserve"><value>Ajouter</value></data>
+  <data name="Reader_PreviousPageButton.AutomationProperties.Name" xml:space="preserve"><value>Page précédente</value></data>
+  <data name="Reader_NextPageButton.AutomationProperties.Name" xml:space="preserve"><value>Page suivante</value></data>
+  <data name="ReaderPage_FullScreenToggleButton.AutomationProperties.Name" xml:space="preserve"><value>Activer ou quitter le plein écran</value></data>
+  <data name="ReaderPage_Txt_FullScreen_Label" xml:space="preserve"><value>Plein écran</value></data>
+  <data name="ReaderPage_Txt_FontFamily_Label" xml:space="preserve"><value>Police</value></data>
+  <data name="ReaderPage_Txt_FontSize_Label" xml:space="preserve"><value>Taille</value></data>
+  <data name="ReaderPage_Txt_LineSpacing_Label" xml:space="preserve"><value>Interligne</value></data>
+  <data name="ReaderPage_PageIndicator" xml:space="preserve"><value>Page {0} sur {1}</value></data>
+  <data name="ReaderPage_PageCount" xml:space="preserve"><value>sur {0} pages</value></data>
+  <data name="ReaderPage_Error_UnsupportedFormat" xml:space="preserve"><value>Ce format n’est pas encore pris en charge pour la lecture.</value></data>
+  <data name="ReaderPage_Error_NoImages" xml:space="preserve"><value>Aucune image lisible n’a été trouvée.</value></data>
+  <data name="ReaderPage_Error_NoPages" xml:space="preserve"><value>Le document ne contient aucune page lisible.</value></data>
+  <data name="ReaderPage_Error_ImageNotFound" xml:space="preserve"><value>Impossible de trouver l’image actuelle.</value></data>
+  <data name="mainWindowTitleBar.Subtitle" xml:space="preserve"><value>Gestionnaire de livres numériques</value></data>
+  <data name="HomePage_BookToolTip_ReadingProgress" xml:space="preserve"><value>Progression de lecture : {0}</value></data>
+  <data name="HomePage_BookToolTip_LastOpened" xml:space="preserve"><value>Ouvert pour la dernière fois : {0}</value></data>
+  <data name="HomePage_BookToolTip_DateFormat" xml:space="preserve"><value>d/M/yyyy</value></data>
+  <data name="HomePage_BookToolTip_LastOpenedHours" xml:space="preserve"><value>Ouvert pour la dernière fois il y a {0} h</value></data>
+  <data name="HomePage_BookToolTip_LastOpenedMinutes" xml:space="preserve"><value>Ouvert pour la dernière fois il y a {0} min</value></data>
+  <data name="HomePage_BookToolTip_LastOpenedWithinMinute" xml:space="preserve"><value>Ouvert pour la dernière fois il y a moins d’une minute</value></data>
+  <data name="SettingsPage_Header_Title.Text" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="SettingsPage_ThemeCard.Header" xml:space="preserve"><value>Thème</value></data>
+  <data name="SettingsPage_ThemeCard.Description" xml:space="preserve"><value>Clair, sombre ou au gré du système</value></data>
+  <data name="SettingsPage_BackgroundCard.Header" xml:space="preserve"><value>Arrière-plan</value></data>
+  <data name="SettingsPage_BackgroundCard.Description" xml:space="preserve"><value>Mica, Mica Alt, Acrylic ou Acrylic Thin</value></data>
+  <data name="SettingsPage_ReaderOpenModeCard.Header" xml:space="preserve"><value>Fenêtre de lecture</value></data>
+  <data name="SettingsPage_ReaderOpenModeCard.Description" xml:space="preserve"><value>Ouvrir les livres dans une fenêtre séparée lorsque cette option est activée</value></data>
+  <data name="SettingsPage_CoverCacheCard.Header" xml:space="preserve"><value>Cache des couvertures</value></data>
+  <data name="SettingsPage_CoverCacheCard.Description" xml:space="preserve"><value>Gérer les couvertures créées par l’application</value></data>
+  <data name="SettingsPage_OpenCacheFolderButton.Content" xml:space="preserve"><value>Ouvrir le dossier du cache</value></data>
+  <data name="SettingsPage_ClearCoverCacheButton.Content" xml:space="preserve"><value>Vider le cache des couvertures</value></data>
+  <data name="SettingsPage_ThemeOption_System" xml:space="preserve"><value>Utiliser le thème du système</value></data>
+  <data name="SettingsPage_ThemeOption_Light" xml:space="preserve"><value>Clair</value></data>
+  <data name="SettingsPage_ThemeOption_Dark" xml:space="preserve"><value>Sombre</value></data>
+  <data name="SettingsPage_BackdropOption_Mica" xml:space="preserve"><value>Mica</value></data>
+  <data name="SettingsPage_BackdropOption_MicaAlt" xml:space="preserve"><value>Mica Alt</value></data>
+  <data name="SettingsPage_BackdropOption_Acrylic" xml:space="preserve"><value>Acrylic</value></data>
+  <data name="SettingsPage_BackdropOption_AcrylicThin" xml:space="preserve"><value>Acrylic Thin</value></data>
+  <data name="SettingsPage_ReaderOpenModeOption_ReaderWindow" xml:space="preserve"><value>Fenêtre séparée</value></data>
+  <data name="SettingsPage_ReaderOpenModeOption_MainWindow" xml:space="preserve"><value>Fenêtre principale</value></data>
+  <data name="SettingsPage_ClearCoverCacheDialog_Title" xml:space="preserve"><value>Vider le cache des couvertures</value></data>
+  <data name="SettingsPage_ClearCoverCacheDialog_Content" xml:space="preserve"><value>Supprimer tous les caches de couvertures créés par l’application ? Vos livres et la base de données resteront intacts.</value></data>
+  <data name="SettingsPage_ClearCoverCacheDialog_PrimaryButtonText" xml:space="preserve"><value>Vider le cache</value></data>
+  <data name="SettingsPage_ClearCoverCacheDialog_CloseButtonText" xml:space="preserve"><value>Annuler</value></data>
+  <data name="SettingsPage_ClearCoverCacheErrorDialog_Title" xml:space="preserve"><value>Impossible de vider le cache</value></data>
+  <data name="SettingsPage_ClearCoverCacheErrorDialog_CloseButtonText" xml:space="preserve"><value>OK</value></data>
+</root>

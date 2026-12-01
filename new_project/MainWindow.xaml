@@ -8,7 +8,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid>
+    <Grid x:Name="WindowRootGrid">
         <!--主窗口由标题栏和主体导航区垂直组成。-->
         <Grid.RowDefinitions>
             <!--窗口标题栏与搜索区域。-->
@@ -24,10 +24,8 @@
             BackRequested="MainWindowTitleBar_BackRequested"
             IsPaneToggleButtonVisible="True"
             PaneToggleRequested="MainWindowTitleBar_PaneToggleRequested">
-            <!--应用图标保持与窗口主题无关。-->
             <TitleBar.IconSource>
-                <!--窗口图标由包内应用图标提供。-->
-                <ImageIconSource ImageSource="/Assets/icon.ico"/>
+                <ImageIconSource x:Name="mainWindowIconSource" ImageSource="/Assets/icon.ico"/>
             </TitleBar.IconSource>
             <TitleBar.Content>
                 <!--标题栏搜索框把输入转发给当前支持搜索的页面。-->

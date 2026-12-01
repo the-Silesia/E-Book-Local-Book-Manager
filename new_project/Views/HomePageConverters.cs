@@ -4,12 +4,13 @@ using new_project.Models;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text.Json;
 using Windows.ApplicationModel.Resources;
 
 namespace new_project.Views;
 
 //将收藏布尔值映射为 WinUI 收藏/未收藏图标字形。
-public sealed class FavoriteGlyphConverter : IValueConverter
+public sealed partial class FavoriteGlyphConverter : IValueConverter
 {
     //OneWay 绑定转换入口。
     public object Convert(object value, Type targetType, object parameter, string language)
@@ -26,7 +27,7 @@ public sealed class FavoriteGlyphConverter : IValueConverter
 }
 
 //构造卡片提示文本，汇总标题、阅读进度和最近阅读时间。
-public sealed class BookTooltipConverter : IValueConverter
+public sealed partial class BookTooltipConverter : IValueConverter
 {
     //提示文本使用本地化资源。
     private static readonly ResourceLoader ResourceLoader = ResourceLoader.GetForViewIndependentUse();
@@ -42,7 +43,7 @@ public sealed class BookTooltipConverter : IValueConverter
 
         var lines = new List<string> { book.Title };
         //进度只在大于零时显示，百分比使用当前区域格式。
-        var progress = ParseProgress(book.ReadingProgress);
+        var progress = ReadingProgressValue.Parse(book);
         if (progress > 0)
         {
             lines.Add(string.Format(
@@ -64,14 +65,6 @@ public sealed class BookTooltipConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, string language)
     {
         throw new NotSupportedException();
-    }
-
-    //将数据库保存的进度解析到 0 到 1 范围。
-    private static double ParseProgress(string? value)
-    {
-        return double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var progress)
-            ? Math.Clamp(progress, 0, 1)
-            : 0;
     }
 
     //按时间跨度选择完整日期、小时、分钟或“刚刚”文案。
@@ -109,19 +102,12 @@ public sealed class BookTooltipConverter : IValueConverter
 }
 
 //将进度值转换为进度条是否可见的 WinUI Visibility。
-public sealed class ReadingProgressVisibilityConverter : IValueConverter
+public sealed partial class ReadingProgressVisibilityConverter : IValueConverter
 {
     //接受 double 或数据库文本格式进度。
     public object Convert(object value, Type targetType, object parameter, string language)
     {
-        //无效输入按零进度处理，避免绑定抛出格式异常。
-        var progress = value is double doubleProgress
-            ? doubleProgress
-            : double.TryParse(value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed)
-                ? parsed
-                : 0d;
-
-        return progress > 0 ? Visibility.Visible : Visibility.Collapsed;
+        return ReadingProgressValue.Parse(value) > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     //Visibility 仅用于展示，不支持回写进度值。
@@ -132,19 +118,12 @@ public sealed class ReadingProgressVisibilityConverter : IValueConverter
 }
 
 //将 0 到 1 的进度映射为 ProgressBar 所需的百分比数值。
-public sealed class ReadingProgressConverter : IValueConverter
+public sealed partial class ReadingProgressConverter : IValueConverter
 {
     //钳制有效范围后转换为 0 到 100。
     public object Convert(object value, Type targetType, object parameter, string language)
     {
-        if (value is double progress)
-        {
-            return Math.Clamp(progress, 0, 1) * 100;
-        }
-
-        return double.TryParse(value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed)
-            ? Math.Clamp(parsed, 0, 1) * 100
-            : 0d;
+        return ReadingProgressValue.Parse(value) * 100;
     }
 
     //进度条只负责呈现，不反向修改阅读进度。
@@ -152,4 +131,79 @@ public sealed class ReadingProgressConverter : IValueConverter
     {
         throw new NotSupportedException();
     }
+}
+
+internal static class ReadingProgressValue
+{
+    public static double Parse(object? value)
+    {
+        if (value is Book { Format: BookFormat.Epub } epubBook)
+        {
+            return ParseEpubProgress(epubBook.ReadingProgress);
+        }
+
+        if (value is Book book)
+        {
+            return ParseFraction(book.ReadingProgress);
+        }
+
+        if (value is string text && TryParseEpubProgress(text, out var epubProgress))
+        {
+            return epubProgress;
+        }
+
+        return value is double progress
+            ? Math.Clamp(progress, 0, 1)
+            : ParseFraction(value?.ToString());
+    }
+
+    private static double ParseEpubProgress(string? value)
+    {
+        return value is not null && TryParseEpubProgress(value, out var progress)
+            ? progress
+            : 0;
+    }
+
+    private static bool TryParseEpubProgress(string value, out double progress)
+    {
+        progress = 0;
+
+        try
+        {
+            using var document = JsonDocument.Parse(value);
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+            {
+                return false;
+            }
+
+            var hasChapterIndex = root.TryGetProperty("ChapterIndex", out var chapterElement);
+            var hasChapterCount = root.TryGetProperty("ChapterCount", out var countElement);
+            if (!hasChapterIndex && !hasChapterCount)
+            {
+                return false;
+            }
+
+            if (!hasChapterIndex
+                || !chapterElement.TryGetInt32(out var chapterIndex)
+                || !hasChapterCount
+                || !countElement.TryGetInt32(out var chapterCount)
+                || chapterIndex < 0 || chapterCount <= 0 || chapterIndex >= chapterCount)
+            {
+                return true;
+            }
+
+            progress = (double)(chapterIndex + 1) / chapterCount;
+            return true;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    private static double ParseFraction(string? value) =>
+        double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var progress)
+            ? Math.Clamp(progress, 0, 1)
+            : 0;
 }

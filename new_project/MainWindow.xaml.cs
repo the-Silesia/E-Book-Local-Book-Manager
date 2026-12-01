@@ -37,10 +37,11 @@ namespace new_project
             InitializeComponent();
             //建立主题服务与当前窗口的关联。
             App.ThemeService.Initialize(this);
+            WindowRootGrid.ActualThemeChanged += WindowRootGrid_ActualThemeChanged;
             Title = ResourceLoader.GetString("mainWindow_Title");
             mainWindowTitleBar.Subtitle = string.Empty;
             AppWindow.Resize(new Windows.Graphics.SizeInt32(1525, 1000));
-            AppWindow.SetIcon("Assets/icon.ico");
+            UpdateWindowIcon();
             //应用持久化的主题、背景和自定义标题栏设置。
             SetTheme(AppSettingsService.Current.Theme);
             ApplyBackdrop(AppSettingsService.Current.Backdrop);
@@ -68,6 +69,21 @@ namespace new_project
         {
             AppSettingsService.Current.Theme = theme;
             _ = App.ThemeService.SetElementThemeWithoutSaveAsync(ToElementTheme(theme));
+            UpdateWindowIcon();
+            foreach (var readerWindow in _readerWindows)
+            {
+                readerWindow.SetTheme(theme);
+            }
+        }
+
+        private void WindowRootGrid_ActualThemeChanged(FrameworkElement sender, object args) =>
+            UpdateWindowIcon();
+
+        private void UpdateWindowIcon()
+        {
+            var theme = WindowRootGrid.ActualTheme;
+            mainWindowIconSource.ImageSource = WindowIconService.GetIconImage(theme);
+            AppWindow.SetIcon(WindowIconService.GetIconPath(theme));
         }
 
         //立即应用背景材质并更新配置内存态。

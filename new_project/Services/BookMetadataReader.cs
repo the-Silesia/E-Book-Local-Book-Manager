@@ -16,10 +16,17 @@ public static class BookMetadataReader
         var extension = file.FileType;
         if (extension.Equals(".epub", System.StringComparison.OrdinalIgnoreCase))
         {
-            var title = await ReadEpubTitleAsync(file);
-            if (!string.IsNullOrWhiteSpace(title))
+            try
             {
-                return title;
+                var title = await ReadEpubTitleAsync(file);
+                if (!string.IsNullOrWhiteSpace(title))
+                {
+                    return title;
+                }
+            }
+            catch (System.Exception exception) when (exception is IOException or InvalidDataException
+                or System.Xml.XmlException or System.UnauthorizedAccessException)
+            {
             }
         }
         else if (extension.Equals(".pdf", System.StringComparison.OrdinalIgnoreCase))

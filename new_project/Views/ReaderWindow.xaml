@@ -7,7 +7,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid>
+    <Grid x:Name="WindowRootGrid" Unloaded="WindowRootGrid_Unloaded">
         <!--独立阅读窗口保留标题栏，并将阅读页面放在其下方。-->
         <Grid.RowDefinitions>
             <!--自定义标题栏提供窗口身份信息。-->
@@ -22,8 +22,7 @@
             IsPaneToggleButtonVisible="False"
             Grid.Row="0">
             <TitleBar.IconSource>
-                <!--使用应用图标保持主窗口与阅读器窗口一致。-->
-                <ImageIconSource ImageSource="/Assets/icon.ico" />
+                <ImageIconSource x:Name="readerWindowIconSource" ImageSource="/Assets/icon.ico" />
             </TitleBar.IconSource>
         </TitleBar>
         <!--阅读页面使用宿主参数回传标题、全屏和关闭保存请求。-->

@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
+using System.IO;
 
 namespace new_project.Models;
 
@@ -17,8 +18,37 @@ public partial class Book : ObservableObject
     public string? CoverPath
     {
         get => coverPath;
-        set => SetProperty(ref coverPath, value);
+        set
+        {
+            if (SetProperty(ref coverPath, value))
+            {
+                OnPropertyChanged(nameof(DisplayCoverPath));
+            }
+        }
     }
+    public string DisplayCoverPath => !string.IsNullOrWhiteSpace(CoverPath)
+        ? CoverPath
+        : $"ms-appx:///Public/Static/{Format switch
+        {
+            BookFormat.Text => "TXT",
+            BookFormat.Epub => "EPUB",
+            BookFormat.Pdf => "PDF",
+            BookFormat.ImageCollection when Path.GetExtension(BookPath).Equals(".zip", StringComparison.OrdinalIgnoreCase) => "ZIP",
+            BookFormat.ImageCollection => "IMAGE",
+            _ => "IMAGE"
+        }}.png";
+    public BookFormat Format
+    {
+        get => _format;
+        set
+        {
+            if (SetProperty(ref _format, value))
+            {
+                OnPropertyChanged(nameof(DisplayCoverPath));
+            }
+        }
+    }
+    private BookFormat _format;
     //以字符串保留不同阅读格式所需的进度表示。
     private string? readingProgress;
     public string? ReadingProgress
@@ -62,7 +92,6 @@ public partial class Book : ObservableObject
     //压缩图片书的内部图片路径列表，以 JSON 形式持久化。
     public string? ArchiveImageEntryPathsJson { get; set; }
     //驱动阅读器选择相应的内容解析方式。
-    public BookFormat Format { get; set; }
     //收藏状态通过属性变更通知刷新收藏页投影。
     [ObservableProperty]
     public partial bool IsFavorite { get; set; }

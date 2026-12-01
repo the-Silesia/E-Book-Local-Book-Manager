@@ -72,7 +72,7 @@
                                       HorizontalAlignment="Stretch"
                                       VerticalAlignment="Stretch">
                                     <Border CornerRadius="8,8,0,0">
-                                        <Image Source="{Binding CoverPath}"
+                                        <Image Source="{Binding DisplayCoverPath}"
                                                Stretch="UniformToFill"/>
                                     </Border>
                                     <!--按钮状态直接绑定 Book.IsFavorite。-->
@@ -105,8 +105,8 @@
                                                  VerticalAlignment="Bottom"
                                                  HorizontalAlignment="Stretch"
                                                  CornerRadius="2"
-                                                 Visibility="{Binding ReadingProgress, Converter={StaticResource ReadingProgressVisibilityConverter}}"
-                                                 Value="{Binding ReadingProgress, Converter={StaticResource ReadingProgressConverter}}"/>
+                                                 Visibility="{Binding TooltipBindingSource, Converter={StaticResource ReadingProgressVisibilityConverter}}"
+                                                 Value="{Binding TooltipBindingSource, Converter={StaticResource ReadingProgressConverter}}"/>
                                 </Grid>
                                 <!--标题使用单行截断，完整信息通过提示显示。-->
                                 <StackPanel Grid.Row="1"

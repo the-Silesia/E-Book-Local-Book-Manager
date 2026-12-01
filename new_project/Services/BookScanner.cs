@@ -26,7 +26,9 @@ public sealed class BookScanner
     //当前支持识别为文档书籍的扩展名。
     private static readonly HashSet<string> DocumentExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".pdf"
+        ".txt",
+        ".pdf",
+        ".epub"
     };
 
     //递归扫描用户选择的目录，并返回书籍元数据而不修改源文件。

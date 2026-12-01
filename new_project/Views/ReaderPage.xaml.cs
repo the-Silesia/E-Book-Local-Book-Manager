@@ -2,67 +2,78 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Navigation;
+using Microsoft.Web.WebView2.Core;
 using new_project.Models;
-using new_project.Models.Repository;
 using new_project.Services;
+using new_project.ViewModels;
 using System;
-using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
-using System.IO.Compression;
-using System.Linq;
-using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Windows.ApplicationModel.Resources;
-using Windows.Data.Pdf;
-using Windows.Storage;
 using Windows.Storage.Streams;
 
 namespace new_project.Views;
 
 public sealed partial class ReaderPage : Page
 {
-    //阅读器负责格式加载、阅读位置恢复、分页输入和进度持久化。
+    //页面仅保留 WinUI 生命周期、控件桥接及窗口宿主交互。
     private const int MaxTitleBarSubtitleLength = 40;
-    //当前书籍使用数据库主键加载，避免页面间复制完整模型。
-    private Book? _book;
-    //文本滚动采用短延时合并连续 ViewChanged 事件再写库。
     private DispatcherQueueTimer? _saveTimer;
-    //恢复滚动位置时忽略 ViewChanged，避免把恢复动作误当成用户阅读。
+    private DispatcherQueueTimer? _txtProgressRestoreTimer;
+    private int _txtProgressRestoreAttempts;
+    private bool _isTxtProgressRestorePending;
     private bool _isRestoringProgress;
-    //进度统一表示为 0 到 1，分页和滚动模式共用。
-    private double _progress;
-    //分页模式下当前显示的零基页索引。
-    private int _currentPageIndex;
-    //目录图片书按文件名排序后的可读文件集合。
-    private IReadOnlyList<StorageFile> _imageFiles = [];
-    //归档图片书保留 ZIP 内相对条目路径，不解压用户源文件。
-    private IReadOnlyList<string> _archiveImageEntryPaths = [];
-    private bool _isArchiveImageCollection;
-    //PDF 文档与流保持到页面离开时释放。
-    private PdfDocument? _pdfDocument;
-    private IRandomAccessStream? _pdfStream;
-    private readonly FolderAccessService _folderAccessService = new();
+    private bool _isTextReader;
+    private ScrollViewer? _txtScrollViewer;
+    private bool _isRestoringTxtView;
+    private bool _isInitializingTxtOptions = true;
+    private bool _isEpubWebViewReady;
+    private bool _isEpubBookReady;
+    private bool _isEpubChapterLoadFailed;
+    private bool _isEpubTocNavigationPending;
+    private bool _isEpubProgressRestorePending;
+    private bool _isUpdatingEpubTocSelection;
     private readonly ResourceLoader _resourceLoader = ResourceLoader.GetForViewIndependentUse();
-    //宿主负责窗口标题和全屏状态，阅读页不依赖具体窗口类型。
     private IReaderHost? _readerHost;
+
+    public ReaderPageViewModel ViewModel { get; } = new();
+    public string TxtFullScreenLabel => GetString("ReaderPage_Txt_FullScreen_Label");
+    public string TxtFontFamilyLabel => GetString("ReaderPage_Txt_FontFamily_Label");
+    public string TxtFontSizeLabel => GetString("ReaderPage_Txt_FontSize_Label");
+    public string TxtLineSpacingLabel => GetString("ReaderPage_Txt_LineSpacing_Label");
 
     //创建进度保存定时器并订阅其节流回调。
     public ReaderPage()
     {
         InitializeComponent();
+        InitializeTxtReadingOptions();
+        _isInitializingTxtOptions = false;
         _saveTimer = DispatcherQueue.CreateTimer();
         _saveTimer.Interval = TimeSpan.FromMilliseconds(500);
         _saveTimer.Tick += SaveTimer_Tick;
+        _txtProgressRestoreTimer = DispatcherQueue.CreateTimer();
+        _txtProgressRestoreTimer.Interval = TimeSpan.FromMilliseconds(100);
+        _txtProgressRestoreTimer.Tick += TxtProgressRestoreTimer_Tick;
     }
 
     //导航进入时校验参数、加载书籍、恢复位置并记录打开时间。
     protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        _txtProgressRestoreTimer?.Stop();
+        _txtProgressRestoreAttempts = 0;
+        _isTxtProgressRestorePending = false;
+        _isRestoringProgress = false;
+        _isEpubChapterLoadFailed = false;
+        _isEpubBookReady = false;
+        _isEpubTocNavigationPending = false;
+        _isEpubProgressRestorePending = false;
 
         //无效导航参数无法定位书籍，直接提示并终止加载。
         if (e.Parameter is not ReaderPageNavigationParameter navigationParameter)
@@ -77,35 +88,33 @@ public sealed partial class ReaderPage : Page
         //从数据库读取最新状态，避免使用可能过期的页面对象。
         try
         {
-            _book = await DataAccess.GetBookAsync(bookId);
+            var book = await ViewModel.LoadBookAsync(bookId);
             //书籍已删除时提示用户并返回前一页。
-            if (_book is null)
+            if (book is null)
             {
                 await ShowErrorAsync(GetString("ReaderPage_Error_BookNotFound"));
                 Frame?.GoBack();
                 return;
             }
 
-            //恢复持久化位置后加载格式内容，再记录本次打开时间。
-            _readerHost.SetReaderTitle(_book.Title);
+            //ViewModel 加载内容并更新进度；页面负责宿主标题和模式控件。
+            _readerHost.SetReaderTitle(book.Title);
             _readerHost.ExitReaderFullscreen();
-            _progress = ParseProgress(_book.ReadingProgress);
-            await LoadBookContentAsync(_book);
-
-            //只有正常完成内容加载后才将本次打开时间写入阅读进度。
-            var lastOpened = DateTimeOffset.UtcNow;
-            await DataAccess.UpdateReadingProgressAsync(_book.Id, FormatProgress(_progress), lastOpened);
-            _book.DateLastOpened = lastOpened;
-
-            //分页进度换算为页索引；文本进度在布局后恢复滚动位置。
-            if (IsPagedReader)
+            ApplyReaderMode(book);
+            if (ViewModel.IsEpubReader)
             {
-                _currentPageIndex = GetPageIndexFromProgress(_progress, GetPagedPageCount());
-                await ShowPagedPageAsync();
+                _isEpubBookReady = true;
+                NavigateToCurrentEpubChapter();
+                UpdateEpubSidebarVisibility();
+            }
+            else if (ViewModel.IsPagedReader)
+            {
+                await DisplayCurrentPageAsync();
+                UpdatePageNumberDisplay();
             }
             else
             {
-                DispatcherQueue.TryEnqueue(ApplySavedProgress);
+                StartTxtProgressRestore();
             }
         }
             //打开失败时保留底层异常信息供用户排查。
@@ -120,206 +129,61 @@ public sealed partial class ReaderPage : Page
     //离开页面时保存最终进度并释放 PDF 等分页资源。
     protected override async void OnNavigatedFrom(NavigationEventArgs e)
     {
-        await SaveProgressAsync();
+        _saveTimer?.Stop();
+        _txtProgressRestoreTimer?.Stop();
+        _isRestoringProgress = false;
+        await FlushProgressAsync();
         _readerHost?.SetReaderTitle(null);
         _readerHost?.ExitReaderFullscreen();
-        DisposePagedResources();
+        _isEpubBookReady = false;
+        ViewModel.DisposeContent();
         base.OnNavigatedFrom(e);
     }
 
-    //PDF、压缩图片或目录图片都采用分页呈现。
-    private bool IsPagedReader =>
-        _pdfDocument is not null || _isArchiveImageCollection || _imageFiles.Count > 0;
-
-    //按支持格式选择文本滚动、图片分页或 PDF 分页视图。
-    private async Task LoadBookContentAsync(Book book)
+    private void ApplyReaderMode(Book book)
     {
-        ResetPagedReader();
-
-        if (book.Format == BookFormat.ImageCollection)
-        {
-            await LoadImageCollectionAsync(book);
-            return;
-        }
-
-        if (book.Format == BookFormat.Pdf)
-        {
-            await LoadPdfAsync(book);
-            return;
-        }
-
-        if (book.Format != BookFormat.Text)
-        {
-            throw new NotSupportedException(GetString("ReaderPage_Error_UnsupportedFormat"));
-        }
-
-        //文本模式显示滚动容器并隐藏分页控件。
-        ReaderScrollViewer.Visibility = Visibility.Visible;
-        PageNumberBox.Visibility = Visibility.Collapsed;
-        PageCountText.Visibility = Visibility.Collapsed;
-        ReadingProgressText.Visibility = Visibility.Visible;
-        ReaderTextBlock.Text = await ReadTextAsync(book);
-        UpdateProgressDisplay();
-    }
-
-    //加载目录图片或归档图片，并根据来源构建页列表。
-    private async Task LoadImageCollectionAsync(Book book)
-    {
-        ReaderScrollViewer.Visibility = Visibility.Collapsed;
-        PagedReaderPanel.Visibility = Visibility.Visible;
-        PreviousPageButton.Visibility = Visibility.Visible;
-        NextPageButton.Visibility = Visibility.Visible;
-        PageNumberBox.Visibility = Visibility.Visible;
-        PageCountText.Visibility = Visibility.Visible;
-        ReadingProgressText.Visibility = Visibility.Collapsed;
-
-        //归档图片书从 JSON 中恢复 ZIP 条目清单，避免解压到源目录。
-        if (!string.IsNullOrWhiteSpace(book.ArchiveImageEntryPathsJson))
-        {
-            _isArchiveImageCollection = true;
-            _archiveImageEntryPaths = JsonSerializer.Deserialize<List<string>>(
-                book.ArchiveImageEntryPathsJson) ?? [];
-            if (_archiveImageEntryPaths.Count == 0)
-            {
-                throw new InvalidDataException(GetString("ReaderPage_Error_NoImages"));
-            }
-
-            return;
-        }
-
-        //目录图片书通过保存的授权令牌恢复源文件夹。
-        var folder = await TryGetFolderAsync(book.SourceAccessToken, book.RelativePath);
-        if (folder is null)
-        {
-            throw new FileNotFoundException(GetString("ReaderPage_Error_RestoreBookFile"));
-        }
-
-        //仅收集支持格式并使用稳定文件名顺序确定翻页顺序。
-        _imageFiles = (await folder.GetFilesAsync())
-            .Where(file => IsImageFile(file.FileType))
-            .OrderBy(file => file.Name, StringComparer.OrdinalIgnoreCase)
-            .ToArray();
-        if (_imageFiles.Count == 0)
-        {
-            throw new InvalidDataException(GetString("ReaderPage_Error_NoImages"));
-        }
-    }
-
-    //在用户授权目录内打开 PDF，并校验文档至少包含一页。
-    private async Task LoadPdfAsync(Book book)
-    {
-        var file = await _folderAccessService.TryGetFileAsync(book.SourceAccessToken, book.RelativePath);
-        if (file is null)
-        {
-            throw new FileNotFoundException(GetString("ReaderPage_Error_RestoreBookFile"));
-        }
-
-        _pdfStream = await file.OpenAsync(FileAccessMode.Read);
-        _pdfDocument = await PdfDocument.LoadFromStreamAsync(_pdfStream);
-        if (_pdfDocument.PageCount == 0)
-        {
-            throw new InvalidDataException(GetString("ReaderPage_Error_NoPages"));
-        }
-
-        //加载成功后切换到分页控件。
-        ReaderScrollViewer.Visibility = Visibility.Collapsed;
-        PagedReaderPanel.Visibility = Visibility.Visible;
-        PreviousPageButton.Visibility = Visibility.Visible;
-        NextPageButton.Visibility = Visibility.Visible;
-        PageNumberBox.Visibility = Visibility.Visible;
-        PageCountText.Visibility = Visibility.Visible;
+        _isTextReader = book.Format == BookFormat.Text;
+        ReaderPage_TxtModeGrid.Visibility = _isTextReader ? Visibility.Visible : Visibility.Collapsed;
+        ReaderPage_ImageModeGrid.Visibility = _isTextReader ? Visibility.Collapsed : Visibility.Visible;
+        ReaderPage_EpubModeGrid.Visibility = ViewModel.IsEpubReader ? Visibility.Visible : Visibility.Collapsed;
+        PagedReaderPanel.Visibility = ViewModel.IsPagedReader ? Visibility.Visible : Visibility.Collapsed;
+        PreviousPageButton.Visibility = ViewModel.IsPagedReader ? Visibility.Visible : Visibility.Collapsed;
+        NextPageButton.Visibility = ViewModel.IsPagedReader ? Visibility.Visible : Visibility.Collapsed;
+        PageNumberBox.Visibility = ViewModel.IsPagedReader ? Visibility.Visible : Visibility.Collapsed;
+        PageCountText.Visibility = ViewModel.IsPagedReader ? Visibility.Visible : Visibility.Collapsed;
         ReadingProgressText.Visibility = Visibility.Collapsed;
     }
 
-    //渲染当前页并更新页码与进度显示。
-    private async Task ShowPagedPageAsync()
+    private async Task DisplayCurrentPageAsync()
     {
-        //翻页完成后更新进度并重启节流保存计时器。
-        var imageData = await ReadPagedImageAsync();
+        if (ViewModel.CurrentPageImage is null)
+        {
+            return;
+        }
+
         using var stream = new InMemoryRandomAccessStream();
         using var writer = new DataWriter(stream);
-        writer.WriteBytes(imageData);
+        writer.WriteBytes(ViewModel.CurrentPageImage);
         await writer.StoreAsync();
         await writer.FlushAsync();
         stream.Seek(0);
-
         var bitmap = new BitmapImage();
         await bitmap.SetSourceAsync(stream);
         PagedReaderImage.Source = bitmap;
-
-        var pageCount = GetPagedPageCount();
-        _progress = GetProgressFromPageIndex(_currentPageIndex, pageCount);
-        UpdateProgressDisplay();
-        UpdatePageNumberDisplay(pageCount);
-        PreviousPageButton.IsEnabled = _currentPageIndex > 0;
-        NextPageButton.IsEnabled = _currentPageIndex < pageCount - 1;
-        _saveTimer?.Stop();
-        _saveTimer?.Start();
+        PreviousPageButton.IsEnabled = ViewModel.CurrentPageIndex > 0;
+        NextPageButton.IsEnabled = ViewModel.CurrentPageIndex < ViewModel.PageCount - 1;
+        ReadingProgressBar.Value = ViewModel.Progress;
     }
 
-    private async Task<byte[]> ReadPagedImageAsync()
+    private void UpdatePageNumberDisplay()
     {
-        //按照当前内容来源读取单页字节，不把临时渲染结果写入用户目录。
-        //PDF 页面直接渲染到内存流，不产生额外源文件。
-        if (_pdfDocument is not null)
-        {
-            using var stream = new InMemoryRandomAccessStream();
-            using var page = _pdfDocument.GetPage((uint)_currentPageIndex);
-            await page.RenderToStreamAsync(stream);
-            stream.Seek(0);
-            return await ReadRandomAccessStreamAsync(stream);
-        }
-
-        //压缩图片从 ZIP 条目读取到内存后显示，不解压修改原包。
-        if (_isArchiveImageCollection)
-        {
-            var file = await _folderAccessService.TryGetFileAsync(
-                _book?.SourceAccessToken,
-                _book?.RelativePath ?? string.Empty);
-            if (file is null)
-            {
-                throw new FileNotFoundException(GetString("ReaderPage_Error_RestoreBookFile"));
-            }
-
-            await using var inputStream = await file.OpenStreamForReadAsync();
-            using var archive = new ZipArchive(inputStream, ZipArchiveMode.Read);
-            var expectedPath = NormalizeArchivePath(_archiveImageEntryPaths[_currentPageIndex]);
-            var entry = archive.Entries.FirstOrDefault(candidate =>
-                string.Equals(
-                    NormalizeArchivePath(candidate.FullName),
-                    expectedPath,
-                    StringComparison.OrdinalIgnoreCase));
-            if (entry is null)
-            {
-                throw new FileNotFoundException(GetString("ReaderPage_Error_ImageNotFound"));
-            }
-
-            await using var entryStream = entry.Open();
-            using var memoryStream = new MemoryStream();
-            await entryStream.CopyToAsync(memoryStream);
-            return memoryStream.ToArray();
-        }
-
-        //普通图片文件只读打开并复制到临时内存流。
-        await using var imageStream = await _imageFiles[_currentPageIndex].OpenStreamForReadAsync();
-        using var imageMemoryStream = new MemoryStream();
-        await imageStream.CopyToAsync(imageMemoryStream);
-        return imageMemoryStream.ToArray();
+        PageNumberBox.Minimum = 1;
+        PageNumberBox.Maximum = ViewModel.PageCount;
+        PageNumberBox.Value = ViewModel.CurrentPageIndex + 1;
+        PageCountText.Text = string.Format(GetString("ReaderPage_PageCount"), ViewModel.PageCount);
     }
 
-    //把 WinRT 随机访问流内容复制为图片控件可用的字节数组。
-    private static async Task<byte[]> ReadRandomAccessStreamAsync(IRandomAccessStream stream)
-    {
-        var size = checked((uint)stream.Size);
-        var reader = new DataReader(stream.GetInputStreamAt(0));
-        await reader.LoadAsync(size);
-        var bytes = new byte[size];
-        reader.ReadBytes(bytes);
-        reader.Dispose();
-        return bytes;
-    }
-
-    //点击上一页按钮沿统一分页导航路径处理边界与进度保存。
+    //UI 输入仅转换为分页方向，边界检查和进度更新交由 ViewModel。
     private async void PreviousPageButton_Click(object sender, RoutedEventArgs e)
     {
         await NavigatePagedPageAsync(-1);
@@ -341,49 +205,20 @@ public sealed partial class ReaderPage : Page
         await CommitPageNumberAsync();
     }
 
-    //只接受有效整数页码；非法输入恢复为当前页并不改变进度。
+    //让 ViewModel 校验页码；无效输入时还原控件显示。
     private async Task CommitPageNumberAsync()
     {
-        //文本模式没有页码输入，忽略提交请求。
-        if (!IsPagedReader)
+        if (!ViewModel.IsPagedReader)
         {
             return;
         }
 
-        var pageCount = GetPagedPageCount();
-        var pageNumber = PageNumberBox.Value;
-        //拒绝 NaN、小数以及超出当前文档页数的输入。
-        if (double.IsNaN(pageNumber)
-            || pageNumber < 1
-            || pageNumber > pageCount
-            || pageNumber != Math.Truncate(pageNumber))
+        if (await ViewModel.SetPageNumberAsync(PageNumberBox.Value))
         {
-            UpdatePageNumberDisplay(pageCount);
-            return;
+            await DisplayCurrentPageAsync();
         }
 
-        var pageIndex = (int)pageNumber - 1;
-        //相同页码只刷新输入控件，不重复渲染或写入进度。
-        if (pageIndex == _currentPageIndex)
-        {
-            UpdatePageNumberDisplay(pageCount);
-            return;
-        }
-
-        _currentPageIndex = pageIndex;
-        await ShowPagedPageAsync();
-        await SaveProgressAsync();
-    }
-
-    //统一设置页码输入范围、当前页和总页数提示。
-    private void UpdatePageNumberDisplay(int pageCount)
-    {
-        PageNumberBox.Minimum = 1;
-        PageNumberBox.Maximum = pageCount;
-        PageNumberBox.Value = _currentPageIndex + 1;
-        PageCountText.Text = string.Format(
-            GetString("ReaderPage_PageCount"),
-            pageCount);
+        UpdatePageNumberDisplay();
     }
 
     //点击下一页按钮走统一分页导航。
@@ -396,7 +231,7 @@ public sealed partial class ReaderPage : Page
     private async void ReaderContent_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
     {
         //文本滚动模式保留系统默认滚轮行为。
-        if (!IsPagedReader)
+        if (!ViewModel.IsPagedReader)
         {
             return;
         }
@@ -415,7 +250,7 @@ public sealed partial class ReaderPage : Page
     //鼠标左右键点击分页画布可快速翻页，触屏不受此逻辑影响。
     private async void PagedReaderPanel_PointerPressed(object sender, PointerRoutedEventArgs e)
     {
-        if (!IsPagedReader)
+        if (!ViewModel.IsPagedReader)
         {
             return;
         }
@@ -441,7 +276,7 @@ public sealed partial class ReaderPage : Page
         await NavigatePagedPageAsync(direction);
     }
 
-        //全屏切换委托给窗口宿主，并同步底栏和图标显示。
+    //全屏切换委托给窗口宿主，并同步底栏和图标显示。
     private void FullScreenToggleButton_Click(object sender, RoutedEventArgs e)
     {
         //没有有效宿主时无法切换窗口展示状态。
@@ -457,13 +292,168 @@ public sealed partial class ReaderPage : Page
         FullScreenToggleIcon.Glyph = isFullScreen ? "\uE73F" : "\uE740";
     }
 
+    private void TxtFullScreenButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_readerHost is null)
+        {
+            return;
+        }
+
+        var isFullScreen = _readerHost.ToggleReaderFullscreen();
+        TxtFullScreenIcon.Glyph = isFullScreen ? "\uE73F" : "\uE740";
+    }
+
+    private async void TxtFontFamilyComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isInitializingTxtOptions && TxtFontFamilyComboBox.SelectedValue is string fontFamilyName)
+        {
+            await ViewModel.SetTxtFontFamilyAsync(fontFamilyName);
+        }
+    }
+
+    private async void TxtFontSizeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isInitializingTxtOptions
+            && double.TryParse(TxtFontSizeComboBox.SelectedValue?.ToString(), NumberStyles.Float,
+                CultureInfo.InvariantCulture, out var fontSize))
+        {
+            await ViewModel.SetTxtFontSizeAsync(fontSize);
+        }
+    }
+
+    private async void TxtLineSpacingComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isInitializingTxtOptions
+            && double.TryParse(TxtLineSpacingComboBox.SelectedValue?.ToString(), NumberStyles.Float,
+                CultureInfo.InvariantCulture, out var lineSpacing))
+        {
+            await ViewModel.SetTxtLineSpacingAsync(lineSpacing);
+        }
+    }
+
+    private void InitializeTxtReadingOptions()
+    {
+        _isInitializingTxtOptions = true;
+        TxtFontFamilyComboBox.SelectedValue = ViewModel.TxtFontFamilyName;
+        TxtFontSizeComboBox.SelectedValue = FindOptionTag(TxtFontSizeComboBox, ViewModel.TxtFontSize);
+        TxtLineSpacingComboBox.SelectedValue = FindOptionTag(TxtLineSpacingComboBox, ViewModel.TxtLineSpacing);
+        _isInitializingTxtOptions = false;
+    }
+
+    private static object? FindOptionTag(ComboBox comboBox, double value)
+    {
+        foreach (var item in comboBox.Items)
+        {
+            if (item is ComboBoxItem option
+                && double.TryParse(option.Tag?.ToString(), NumberStyles.Float,
+                    CultureInfo.InvariantCulture, out var optionValue)
+                && optionValue == value)
+            {
+                return option.Tag;
+            }
+        }
+
+        return null;
+    }
+
+    private void TxtHeadingListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (TxtHeadingListView.SelectedItem is not ReaderTextParagraph heading)
+        {
+            return;
+        }
+
+        ViewModel.SelectedHeading = heading;
+        _isRestoringTxtView = true;
+        TxtParagraphListView.ScrollIntoView(heading, ScrollIntoViewAlignment.Leading);
+        DispatcherQueue.TryEnqueue(() => _isRestoringTxtView = false);
+    }
+
+    private void TxtParagraphListView_Loaded(object sender, RoutedEventArgs e)
+    {
+        AttachTxtScrollViewer();
+        StartTxtProgressRestore();
+    }
+
+    private void StartTxtProgressRestore()
+    {
+        if (!_isTextReader || ViewModel.CurrentBook is null)
+        {
+            return;
+        }
+
+        _isTxtProgressRestorePending = true;
+        _txtProgressRestoreAttempts = 0;
+        _txtProgressRestoreTimer?.Stop();
+        _txtProgressRestoreTimer?.Start();
+    }
+
+    private void TxtProgressRestoreTimer_Tick(DispatcherQueueTimer sender, object args)
+    {
+        AttachTxtScrollViewer();
+        if (_txtScrollViewer is not null && (!_isTxtProgressRestorePending || _txtScrollViewer.ScrollableHeight > 0))
+        {
+            _txtProgressRestoreTimer?.Stop();
+            if (_isTxtProgressRestorePending)
+            {
+                _isTxtProgressRestorePending = false;
+                ApplySavedProgress();
+            }
+
+            return;
+        }
+
+        if (++_txtProgressRestoreAttempts >= 30)
+        {
+            _txtProgressRestoreTimer?.Stop();
+        }
+    }
+
+    private void AttachTxtScrollViewer()
+    {
+        var scrollViewer = FindDescendant<ScrollViewer>(TxtParagraphListView);
+        if (scrollViewer is null || ReferenceEquals(scrollViewer, _txtScrollViewer))
+        {
+            return;
+        }
+
+        if (_txtScrollViewer is not null)
+        {
+            _txtScrollViewer.ViewChanged -= ReaderScrollViewer_ViewChanged;
+        }
+
+        _txtScrollViewer = scrollViewer;
+        _txtScrollViewer.ViewChanged += ReaderScrollViewer_ViewChanged;
+    }
+
+    private static T? FindDescendant<T>(DependencyObject parent) where T : DependencyObject
+    {
+        var childCount = VisualTreeHelper.GetChildrenCount(parent);
+        for (var index = 0; index < childCount; index++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, index);
+            if (child is T match)
+            {
+                return match;
+            }
+
+            var descendant = FindDescendant<T>(child);
+            if (descendant is not null)
+            {
+                return descendant;
+            }
+        }
+
+        return null;
+    }
+
     //左右方向键和空格支持分页，输入页码时不拦截键盘事件。
     private async void ReaderPageKeyboardAccelerator_Invoked(
         KeyboardAccelerator sender,
         KeyboardAcceleratorInvokedEventArgs args)
     {
         //文本模式或页码输入焦点状态下保留键盘默认行为。
-        if (!IsPagedReader || PageNumberBox.FocusState != FocusState.Unfocused)
+        if (!ViewModel.IsPagedReader || PageNumberBox.FocusState != FocusState.Unfocused)
         {
             return;
         }
@@ -488,112 +478,42 @@ public sealed partial class ReaderPage : Page
     //对翻页方向取符号，统一处理按钮、键盘和鼠标输入。
     private async Task NavigatePagedPageAsync(int direction)
     {
-        if (!IsPagedReader)
+        if (await ViewModel.NavigatePageAsync(direction))
         {
-            return;
+            await DisplayCurrentPageAsync();
+            UpdatePageNumberDisplay();
         }
-
-        var targetPageIndex = _currentPageIndex + Math.Sign(direction);
-        //超出文档页边界时不改变当前页和进度。
-        if (targetPageIndex < 0 || targetPageIndex >= GetPagedPageCount())
-        {
-            return;
-        }
-
-        _currentPageIndex = targetPageIndex;
-        await ShowPagedPageAsync();
-        await SaveProgressAsync();
-    }
-
-    //从授权根目录逐段恢复图片书所在文件夹。
-    private async Task<StorageFolder?> TryGetFolderAsync(string? folderToken, string relativePath)
-    {
-        var folder = await _folderAccessService.TryGetFolderAsync(folderToken);
-        //不可恢复的目录授权直接返回空结果。
-        if (folder is null)
-        {
-            return null;
-        }
-
-        foreach (var segment in relativePath.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries))
-        {
-            folder = await folder.GetFolderAsync(segment);
-        }
-
-        return folder;
-    }
-
-        //丢弃上一书籍的 PDF 流和图片列表，避免跨书籍残留状态。
-    private void ResetPagedReader()
-    {
-        DisposePagedResources();
-        _currentPageIndex = 0;
-        _imageFiles = [];
-        _archiveImageEntryPaths = [];
-        _isArchiveImageCollection = false;
-        ReaderScrollViewer.Visibility = Visibility.Collapsed;
-        PagedReaderPanel.Visibility = Visibility.Collapsed;
-        PreviousPageButton.Visibility = Visibility.Collapsed;
-        NextPageButton.Visibility = Visibility.Collapsed;
-    }
-
-    //释放底层 PDF 流，避免离开页面后继续占用源文件。
-    private void DisposePagedResources()
-    {
-        _pdfDocument = null;
-        _pdfStream?.Dispose();
-        _pdfStream = null;
-    }
-
-    //按当前文档类型返回 PDF 页数或图片清单长度。
-    private int GetPagedPageCount()
-    {
-        return _pdfDocument is not null
-            ? (int)_pdfDocument.PageCount
-            : _isArchiveImageCollection
-                ? _archiveImageEntryPaths.Count
-                : _imageFiles.Count;
-    }
-
-    //把标准化进度映射到零基页索引并限制在有效范围内。
-    private static int GetPageIndexFromProgress(double progress, int pageCount)
-    {
-        return pageCount <= 1
-            ? 0
-            : Math.Clamp((int)Math.Round(progress * (pageCount - 1)), 0, pageCount - 1);
-    }
-
-    //把当前分页索引反算为 0 到 1 的进度。
-    private static double GetProgressFromPageIndex(int pageIndex, int pageCount)
-    {
-        return pageCount <= 1 ? 0 : (double)pageIndex / (pageCount - 1);
-    }
-
-    //阅读器只加载当前支持的图片扩展名。
-    private static bool IsImageFile(string fileType)
-    {
-        return fileType is ".png" or ".jpg" or ".jpeg" or ".webp";
-    }
-
-    //归一化 ZIP 路径分隔符以匹配归档条目名称。
-    private static string NormalizeArchivePath(string path)
-    {
-        return string.Join('/', path.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries));
     }
 
     //文本滚动时更新进度并重启定时器合并短时间内的连续事件。
-    private void ReaderScrollViewer_ViewChanged(object sender, ScrollViewerViewChangedEventArgs e)
+    private void ReaderScrollViewer_ViewChanged(object? sender, ScrollViewerViewChangedEventArgs e)
     {
+        if (_isRestoringProgress)
+        {
+            if (!e.IsIntermediate)
+            {
+                _isRestoringProgress = false;
+            }
+
+            return;
+        }
+
         //恢复进度、书籍未加载或分页模式下不计算滚动进度。
-        if (_isRestoringProgress || _book is null || IsPagedReader)
+        if (_isRestoringTxtView || ViewModel.CurrentBook is null || ViewModel.IsPagedReader)
         {
             return;
         }
 
-        _progress = ReaderScrollViewer.ScrollableHeight <= 0
+        var scrollViewer = sender as ScrollViewer ?? _txtScrollViewer;
+        if (scrollViewer is null)
+        {
+            return;
+        }
+
+        var progress = scrollViewer.ScrollableHeight <= 0
             ? 0
-            : Math.Clamp(ReaderScrollViewer.VerticalOffset / ReaderScrollViewer.ScrollableHeight, 0, 1);
-        UpdateProgressDisplay();
+            : Math.Clamp(scrollViewer.VerticalOffset / scrollViewer.ScrollableHeight, 0, 1);
+        ViewModel.SetScrollProgress(progress);
         _saveTimer?.Stop();
         _saveTimer?.Start();
     }
@@ -602,62 +522,260 @@ public sealed partial class ReaderPage : Page
     private async void SaveTimer_Tick(DispatcherQueueTimer sender, object args)
     {
         _saveTimer?.Stop();
-        await SaveProgressAsync();
+        await FlushProgressAsync();
+    }
+
+    private async Task FlushProgressAsync()
+    {
+        if (ViewModel.CurrentBook?.Format == BookFormat.Epub && _isEpubWebViewReady)
+        {
+            await ViewModel.SaveEpubProgressAsync();
+            return;
+        }
+
+        if (ViewModel.CurrentBook?.Format == BookFormat.Text)
+        {
+            var progress = _txtScrollViewer?.ScrollableHeight > 0
+                ? Math.Clamp(_txtScrollViewer.VerticalOffset / _txtScrollViewer.ScrollableHeight, 0, 1)
+                : 0;
+            await ViewModel.SaveTextProgressAsync(progress);
+            return;
+        }
+
+        await ViewModel.SaveProgressAsync();
+    }
+
+    private async void EpubWebView_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (_isEpubWebViewReady)
+        {
+            return;
+        }
+
+        try
+        {
+            await EpubWebView.EnsureCoreWebView2Async();
+            var core = EpubWebView.CoreWebView2;
+            core.Settings.AreDevToolsEnabled = false;
+            core.Settings.AreDefaultContextMenusEnabled = false;
+            core.Settings.IsStatusBarEnabled = false;
+            core.AddWebResourceRequestedFilter("https://reader.epub/*", CoreWebView2WebResourceContext.All);
+            core.WebResourceRequested += EpubWebView_WebResourceRequested;
+            core.NavigationStarting += EpubWebView_CoreNavigationStarting;
+            core.NavigationCompleted += EpubWebView_NavigationCompleted;
+            core.NewWindowRequested += (_, args) => args.Handled = true;
+            _isEpubWebViewReady = true;
+            NavigateToCurrentEpubChapter();
+        }
+        catch
+        {
+            _isEpubChapterLoadFailed = true;
+            HideEpubSidebar();
+        }
+    }
+
+    private void EpubWebView_WebResourceRequested(CoreWebView2 sender, CoreWebView2WebResourceRequestedEventArgs args)
+    {
+        if (!ViewModel.IsEpubReader || !Uri.TryCreate(args.Request.Uri, UriKind.Absolute, out var uri)
+            || !string.Equals(uri.Host, "reader.epub", StringComparison.OrdinalIgnoreCase))
+        {
+            args.Response = sender.Environment.CreateWebResourceResponse(null, 403, "Forbidden", "");
+            return;
+        }
+
+        var resource = ViewModel.ReadEpubResource(args.Request.Uri);
+        if (resource is null)
+        {
+            if (ViewModel.TryGetEpubChapterLocation(args.Request.Uri, out _, out _))
+            {
+                _isEpubChapterLoadFailed = true;
+                HideEpubSidebar();
+            }
+
+            args.Response = sender.Environment.CreateWebResourceResponse(null, 404, "Not Found", "");
+            return;
+        }
+
+        var contentType = resource.ContentType.StartsWith("text/", StringComparison.OrdinalIgnoreCase)
+            || resource.ContentType.Contains("xml", StringComparison.OrdinalIgnoreCase)
+            ? $"{resource.ContentType}; charset=utf-8"
+            : resource.ContentType;
+        args.Response = sender.Environment.CreateWebResourceResponse(
+            new MemoryStream(resource.Content, writable: false).AsRandomAccessStream(),
+            200,
+            "OK",
+            $"Content-Type: {contentType}\r\nX-Content-Type-Options: nosniff");
+    }
+
+    private void EpubWebView_CoreNavigationStarting(CoreWebView2 sender, CoreWebView2NavigationStartingEventArgs args)
+    {
+        if (!ViewModel.TryGetEpubChapterLocation(args.Uri, out var chapterIndex, out var fragment))
+        {
+            args.Cancel = true;
+            return;
+        }
+
+        ViewModel.UpdateEpubProgress(new EpubProgress(chapterIndex, 0, fragment));
+        _isEpubChapterLoadFailed = false;
+        if (!_isEpubProgressRestorePending)
+        {
+            _isEpubTocNavigationPending = false;
+        }
+        SyncEpubTocSelection();
+    }
+
+    private async void EpubWebView_NavigationCompleted(CoreWebView2 sender, CoreWebView2NavigationCompletedEventArgs args)
+    {
+        _isEpubTocNavigationPending = false;
+        _isEpubProgressRestorePending = false;
+        if (!args.IsSuccess)
+        {
+            _isEpubChapterLoadFailed = true;
+            HideEpubSidebar();
+        }
+        else
+        {
+            _isEpubChapterLoadFailed = false;
+            await ViewModel.SaveEpubProgressAsync();
+            UpdateEpubSidebarVisibility();
+        }
+    }
+
+    private void EpubWebView_WebMessageReceived(WebView2 sender, CoreWebView2WebMessageReceivedEventArgs args)
+    {
+        var progress = ProcessEpubProgressMessage(args.WebMessageAsJson);
+        if (progress is not null)
+        {
+            SyncEpubTocSelection();
+        }
+    }
+
+    private EpubProgress? ProcessEpubProgressMessage(string json)
+    {
+        if (_isEpubTocNavigationPending)
+        {
+            return null;
+        }
+
+        try
+        {
+            var progress = JsonSerializer.Deserialize<EpubProgress>(json, new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
+            if (progress is null)
+            {
+                return null;
+            }
+
+            if (progress.ChapterIndex != ViewModel.EpubProgress.ChapterIndex)
+            {
+                return null;
+            }
+
+            ViewModel.UpdateEpubProgress(progress);
+            SyncEpubTocSelection();
+            return ViewModel.EpubProgress;
+        }
+        catch (JsonException)
+        {
+            Debug.WriteLine($"Invalid EPUB progress message: {json}");
+            return null;
+        }
+    }
+
+    private async void EpubTocListView_ItemClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is not EpubTocItem item)
+        {
+            return;
+        }
+
+        var saveTask = ViewModel.SelectEpubTocItemAsync(item);
+        _isEpubTocNavigationPending = true;
+        _isEpubProgressRestorePending = false;
+        SyncEpubTocSelection();
+        if (_isEpubWebViewReady)
+        {
+            EpubWebView.CoreWebView2.Navigate(ViewModel.GetEpubChapterUri(item.ChapterIndex, item.Fragment));
+        }
+
+        await saveTask;
+    }
+
+    private void ReaderPage_EpubModeGrid_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateEpubSidebarVisibility();
+    }
+
+    private void NavigateToCurrentEpubChapter()
+    {
+        var chapterUri = ViewModel.CurrentEpubChapterUri;
+        if (_isEpubWebViewReady && _isEpubBookReady && chapterUri is not null
+            && !string.Equals(EpubWebView.Source?.AbsoluteUri, chapterUri.AbsoluteUri, StringComparison.Ordinal))
+        {
+            _isEpubProgressRestorePending = true;
+            _isEpubTocNavigationPending = true;
+            EpubWebView.CoreWebView2.Navigate(chapterUri.AbsoluteUri);
+        }
+    }
+
+    private void SyncEpubTocSelection()
+    {
+        _isUpdatingEpubTocSelection = true;
+        try
+        {
+            EpubTocListView.SelectedItem = ViewModel.SelectedEpubTocItem;
+            if (EpubTocListView.SelectedItem is not null)
+            {
+                EpubTocListView.ScrollIntoView(EpubTocListView.SelectedItem);
+            }
+        }
+        finally
+        {
+            _isUpdatingEpubTocSelection = false;
+        }
+    }
+
+    private void UpdateEpubSidebarVisibility()
+    {
+        if (_isEpubChapterLoadFailed || !ViewModel.HasEpubTableOfContents
+            || ReaderPage_EpubModeGrid.ActualWidth < 720)
+        {
+            HideEpubSidebar();
+            return;
+        }
+
+        EpubSidebarColumn.Width = new GridLength(280);
+        EpubTocListView.Visibility = Visibility.Visible;
+    }
+
+    private void HideEpubSidebar()
+    {
+        EpubSidebarColumn.Width = new GridLength(0);
+        EpubTocListView.Visibility = Visibility.Collapsed;
     }
 
     //在文本布局完成后恢复滚动位置，且期间忽略滚动事件。
     private void ApplySavedProgress()
     {
-        _isRestoringProgress = true;
-        if (ReaderScrollViewer.ScrollableHeight > 0)
+        var scrollViewer = _isTextReader ? _txtScrollViewer : null;
+        if (scrollViewer is not null && scrollViewer.ScrollableHeight > 0)
         {
-            ReaderScrollViewer.ChangeView(null, ReaderScrollViewer.ScrollableHeight * _progress, null, true);
+            _isRestoringProgress = true;
+            scrollViewer.ChangeView(null, scrollViewer.ScrollableHeight * ViewModel.Progress, null, true);
         }
-
-        UpdateProgressDisplay();
-        _isRestoringProgress = false;
-    }
-
-    //持久化当前进度与 UTC 最后阅读时间，并同步应用级书籍模型。
-    private async Task SaveProgressAsync()
-    {
-        //页面尚未完成书籍加载时没有可保存的进度记录。
-        if (_book is null)
+        else
         {
-            return;
-        }
-
-        _saveTimer?.Stop();
-        _book.ReadingProgress = FormatProgress(_progress);
-        _book.DateLastOpened = DateTimeOffset.UtcNow;
-        await DataAccess.UpdateReadingProgressAsync(
-            _book.Id,
-            _book.ReadingProgress,
-            _book.DateLastOpened.Value);
-
-        //数据库写入成功后更新共享模型，驱动首页排序和进度显示。
-        var sharedBook = App.LibraryViewModel.Books.FirstOrDefault(book => book.Id == _book.Id);
-        if (sharedBook is not null && !ReferenceEquals(sharedBook, _book))
-        {
-            sharedBook.ReadingProgress = _book.ReadingProgress;
-            sharedBook.DateLastOpened = _book.DateLastOpened;
+            _isRestoringProgress = false;
         }
     }
 
     //独立阅读窗口关闭时调用同一保存实现。
     public Task SaveProgressOnCloseAsync()
     {
-        return SaveProgressAsync();
-    }
-
-    //更新通用进度条；分页模式使用页码替代百分比文本。
-    private void UpdateProgressDisplay()
-    {
-        ReadingProgressBar.Value = _progress;
-        if (!IsPagedReader)
-        {
-            ReadingProgressText.Text = $"{_progress:P0}";
-        }
+        _saveTimer?.Stop();
+        return FlushProgressAsync();
     }
 
     //嵌入主窗口模式提供返回导航。
@@ -701,88 +819,4 @@ public sealed partial class ReaderPage : Page
         return _resourceLoader.GetString(resourceKey);
     }
 
-    //解析历史进度字符串并限制有效范围。
-    private static double ParseProgress(string? value)
-    {
-        return double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var progress)
-            ? Math.Clamp(progress, 0, 1)
-            : 0;
-    }
-
-    //用固定精度和不变区域格式存储进度，避免本地小数符号差异。
-    private static string FormatProgress(double progress)
-    {
-        return progress.ToString("0.########", CultureInfo.InvariantCulture);
-    }
-
-    //从授权目录只读加载文本，并根据 BOM 探测常见编码。
-    private async Task<string> ReadTextAsync(Book book)
-    {
-        var file = await _folderAccessService.TryGetFileAsync(book.SourceAccessToken, book.RelativePath);
-        if (file is null)
-        {
-            throw new FileNotFoundException(GetString("ReaderPage_Error_RestoreBookFile"));
-        }
-
-        await using var stream = await file.OpenStreamForReadAsync();
-        using var memoryStream = new MemoryStream();
-        await stream.CopyToAsync(memoryStream);
-        var bytes = memoryStream.ToArray();
-        if (bytes.Length == 0)
-        {
-            return string.Empty;
-        }
-
-        //优先处理带 BOM 的 UTF-8、UTF-32 和 UTF-16 文件。
-        if (HasPrefix(bytes, 0xEF, 0xBB, 0xBF))
-        {
-            return Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
-        }
-
-        if (HasPrefix(bytes, 0xFF, 0xFE, 0x00, 0x00))
-        {
-            return Encoding.UTF32.GetString(bytes, 4, bytes.Length - 4);
-        }
-
-        if (HasPrefix(bytes, 0xFE, 0xFF))
-        {
-            return Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2);
-        }
-
-        if (HasPrefix(bytes, 0xFF, 0xFE))
-        {
-            return Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2);
-        }
-
-        //没有 BOM 时严格尝试 UTF-8，非法序列再回退系统默认编码。
-        try
-        {
-            return new UTF8Encoding(false, true).GetString(bytes);
-        }
-        catch (DecoderFallbackException)
-        {
-            return Encoding.Default.GetString(bytes);
-        }
-    }
-
-    //检查字节数组是否以指定 BOM 字节序列开头。
-    private static bool HasPrefix(byte[] bytes, params byte[] prefix)
-    {
-        //短于 BOM 长度的数据不可能匹配。
-        if (bytes.Length < prefix.Length)
-        {
-            return false;
-        }
-
-        //逐字节比较，避免对空文本或短文件进行越界读取。
-        for (var index = 0; index < prefix.Length; index++)
-        {
-            if (bytes[index] != prefix[index])
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
 }
